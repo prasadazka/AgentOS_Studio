@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Check } from "lucide-react";
+import { Eye, EyeOff, Check, ChevronDown } from "lucide-react";
 import AgentOSMark from "@/components/brand/AgentOSMark";
 import BrandPanelBackdrop from "@/components/brand/BrandPanelBackdrop";
 import { DEMO_ACCOUNT, isDemoAccount, setDemoSession } from "@/lib/demo-auth";
@@ -16,12 +16,14 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Credentials stay collapsed so they are not on show by default.
+  const [demoOpen, setDemoOpen] = useState(false);
 
   // Demo auth: validated against the single account in lib/demo-auth.
   // Replace with the real sign-in call once the auth endpoints land.
   function signIn() {
-    setDemoSession();
-    router.push("/");
+    setDemoSession(remember);
+    router.replace("/");
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -203,23 +205,45 @@ export default function LoginPage() {
               </button>
 
               {/* Demo login — remove together with lib/demo-auth once real auth lands. */}
-              <button
-                type="button"
-                onClick={handleUseDemoAccount}
-                className="group flex w-full items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-left transition-colors hover:border-primary-600 hover:bg-primary-50 focus:outline-none focus:ring-4 focus:ring-primary-600/10 xl:px-5"
-              >
-                <span className="flex min-w-0 flex-col">
+              <div className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                <button
+                  type="button"
+                  onClick={() => setDemoOpen((v) => !v)}
+                  aria-expanded={demoOpen}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-100 xl:px-5"
+                >
                   <span className="text-xs font-semibold uppercase tracking-[1.2px] text-gray-500">
-                    Demo login &mdash; click to sign in
+                    Demo login
                   </span>
-                  <span className="mt-1 truncate text-sm leading-5 text-gray-900">
-                    {DEMO_ACCOUNT.email}
-                  </span>
-                </span>
-                <span className="shrink-0 font-mono text-sm text-gray-500 transition-colors group-hover:text-primary-600">
-                  {DEMO_ACCOUNT.password}
-                </span>
-              </button>
+                  <ChevronDown
+                    className={cn(
+                      "h-4 w-4 shrink-0 text-gray-500 transition-transform",
+                      demoOpen && "rotate-180"
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {demoOpen && (
+                  <div className="border-t border-gray-200 p-3 xl:p-4">
+                    <button
+                      type="button"
+                      onClick={handleUseDemoAccount}
+                      className="group flex w-full items-center justify-between gap-4 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary-600 hover:bg-primary-50 focus:outline-none focus:ring-4 focus:ring-primary-600/10"
+                    >
+                      <span className="truncate text-sm leading-5 text-gray-900">
+                        {DEMO_ACCOUNT.email}
+                      </span>
+                      <span className="shrink-0 font-mono text-sm text-gray-500 transition-colors group-hover:text-primary-600">
+                        {DEMO_ACCOUNT.password}
+                      </span>
+                    </button>
+                    <p className="mt-2 text-xs leading-4 text-gray-500">
+                      Click to fill the form and sign in.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </form>
         </div>
