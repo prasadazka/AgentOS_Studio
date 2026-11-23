@@ -3,20 +3,34 @@
 @tailwind utilities;
 
 :root {
+  /* Surfaces */
   --bg-primary: #ffffff;
-  --bg-secondary: #f8f9fa;
-  --bg-tertiary: #f1f3f4;
-  --text-primary: #202124;
-  --text-secondary: #5f6368;
-  --text-tertiary: #80868b;
-  --border: #dadce0;
-  --border-light: #e8eaed;
-  --accent: #4285f4;
-  --accent-hover: #1a73e8;
-  --accent-light: #e8f0fe;
-  --success: #34a853;
-  --warning: #fbbc04;
-  --danger: #ea4335;
+  --bg-secondary: #f7f8fb;
+  --bg-tertiary: #f1f2f7;
+
+  /* Text */
+  --text-primary: #081426;
+  --text-secondary: #55566f;
+  --text-tertiary: #77788c;
+  --text-on-dark: #dbdef4;
+
+  /* Lines */
+  --border: #e4e5ec;
+  --border-light: #eff0f5;
+
+  /* Brand */
+  --accent: #1c2fba;
+  --accent-hover: #1829a3;
+  --accent-light: #eef0fd;
+  --accent-bright: #5166ed;
+
+  /* Status */
+  --success: #1ba97b;
+  --warning: #f5a524;
+  --danger: #e5484d;
+
+  /* Brand gradient (login visual panel, hero surfaces) */
+  --brand-gradient: linear-gradient(90deg, #2d264b 0%, #1c2fba 50%, #9292fa 100%);
 }
 
 * {
@@ -28,8 +42,9 @@
 body {
   color: var(--text-primary);
   background: var(--bg-secondary);
-  font-family: "Google Sans", "Inter", system-ui, sans-serif;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Scrollbar */
@@ -43,12 +58,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #dadce0;
+  background: #d4d6e0;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #bdc1c6;
+  background: #a9abbc;
 }
 
 /* Utility classes */

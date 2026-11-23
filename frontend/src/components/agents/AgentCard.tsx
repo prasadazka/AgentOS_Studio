@@ -4,6 +4,28 @@ import Link from "next/link";
 import { Bot, MessageSquare, Trash2 } from "lucide-react";
 import type { Agent } from "@/types";
 
+/**
+ * Agent card, traced from the Figma export: 351x369, 24/28 padding, a 52x53
+ * indigo icon tile beside the last-updated date, then name, model, a three-line
+ * prompt excerpt, tool chips, and the Details / Chat pair.
+ */
+
+/** MM/DD/YYYY, matching the mockup. */
+function formatDate(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${mm}/${dd}/${d.getFullYear()}`;
+}
+
+/** Collapses the prompt's newlines so the excerpt reads as prose. */
+function promptExcerpt(agent: Agent): string {
+  const text = (agent.system_prompt ?? "").replace(/\s+/g, " ").trim();
+  return text || "No system prompt configured.";
+}
+
 export default function AgentCard({
   agent,
   onDelete,
@@ -11,67 +33,86 @@ export default function AgentCard({
   agent: Agent;
   onDelete?: (name: string) => void;
 }) {
+  const date = formatDate(agent.updated_at);
+  const visibleTools = agent.tools.slice(0, 3);
+  const extraTools = agent.tools.length - visibleTools.length;
+
   return (
-    <div className="bg-white rounded-lg border border-[var(--border-light)] p-4 hover:shadow-card transition-shadow">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-primary-600" />
-          </div>
-          <div>
-            <h3 className="font-medium text-sm text-gray-900">{agent.name}</h3>
-            <p className="text-xs text-gray-500">{agent.model}</p>
-          </div>
+    <div className="flex h-[369px] flex-col gap-4 rounded-lg border border-[#EEF2F6] bg-white px-7 py-6 shadow-card transition-shadow hover:shadow-card-hover">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <span className="flex h-[53px] w-[52px] shrink-0 items-center justify-center rounded bg-primary-600 text-white">
+          <Bot className="h-7 w-7" strokeWidth={1.6} />
+        </span>
+
+        <div className="flex items-center gap-1">
+          {date && (
+            <span className="text-[12px] font-semibold leading-6 text-gray-500">
+              {date}
+            </span>
+          )}
+          {/* Defaults are protected, so only custom agents can be removed. */}
+          {!agent.is_default && onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(agent.name)}
+              title="Delete agent"
+              aria-label={`Delete ${agent.name}`}
+              className="rounded p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-danger"
+            >
+              <Trash2 className="h-4 w-4" strokeWidth={1.6} />
+            </button>
+          )}
         </div>
-        {agent.is_default && (
-          <span className="text-[10px] font-medium px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">
-            DEFAULT
-          </span>
-        )}
       </div>
 
-      <p className="text-xs text-gray-500 mb-3 line-clamp-2">
-        {agent.system_prompt || "No system prompt configured."}
+      {/* Identity */}
+      <div className="flex flex-col gap-1">
+        <h3 className="truncate text-[24px] font-semibold leading-6 text-black">
+          {agent.name}
+        </h3>
+        <p className="truncate text-[14px] font-semibold leading-6 text-gray-500">
+          {agent.model}
+        </p>
+      </div>
+
+      {/* Prompt excerpt */}
+      <p className="line-clamp-3 h-[60px] text-[10px] font-normal leading-5 text-black">
+        {promptExcerpt(agent)}
       </p>
 
-      <div className="flex flex-wrap gap-1 mb-3">
-        {agent.tools.slice(0, 3).map((tool) => (
+      {/* Tools */}
+      <div className="flex flex-wrap items-center gap-1">
+        {visibleTools.map((tool) => (
           <span
             key={tool}
-            className="text-[10px] px-1.5 py-0.5 bg-gray-50 text-gray-600 rounded"
+            className="flex h-5 items-center rounded-full bg-primary-50 px-2.5 text-[10px] leading-5 text-gray-700"
           >
             {tool}
           </span>
         ))}
-        {agent.tools.length > 3 && (
-          <span className="text-[10px] px-1.5 py-0.5 bg-gray-50 text-gray-500 rounded">
-            +{agent.tools.length - 3} more
+        {extraTools > 0 && (
+          <span className="flex h-5 items-center rounded-full bg-primary-50 px-2.5 text-[10px] leading-5 text-gray-500">
+            +{extraTools} more
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-2 pt-3 border-t border-[var(--border-light)]">
-        <Link
-          href={`/agents/${agent.name}/chat`}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-xs font-medium rounded-md hover:bg-primary-700 transition-colors"
-        >
-          <MessageSquare className="w-3.5 h-3.5" />
-          Chat
-        </Link>
+      {/* Actions */}
+      <div className="mt-auto flex items-center gap-2.5">
         <Link
           href={`/agents/${agent.name}`}
-          className="px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 rounded-md transition-colors"
+          className="flex h-10 w-[105px] shrink-0 items-center justify-center rounded-lg border border-[#EEF2F6] bg-primary-50 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-primary-100"
         >
           Details
         </Link>
-        {!agent.is_default && onDelete && (
-          <button
-            onClick={() => onDelete(agent.name)}
-            className="ml-auto p-1.5 text-gray-400 hover:text-[var(--danger)] rounded-md hover:bg-red-50 transition-colors"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-        )}
+        <Link
+          href={`/agents/${agent.name}/chat`}
+          className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700"
+        >
+          <MessageSquare className="h-4 w-4" strokeWidth={2} />
+          Chat
+        </Link>
       </div>
     </div>
   );

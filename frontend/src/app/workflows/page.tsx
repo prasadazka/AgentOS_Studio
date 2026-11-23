@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
-import Header from "@/components/layout/Header";
+import { Plus, Search, SquareActivity } from "lucide-react";
 import WorkflowCard from "@/components/workflows/WorkflowCard";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { api } from "@/lib/api";
@@ -52,36 +51,41 @@ export default function WorkflowsPage() {
   );
 
   return (
-    <div className="flex flex-col h-full">
-      <Header title="Workflows" />
+    <div className="min-h-full bg-white px-[30px] py-8">
+      {/* Page header */}
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="flex items-center gap-4 text-[40px] font-semibold leading-[50px] text-gray-900">
+          <SquareActivity className="h-10 w-10" strokeWidth={1.8} />
+          Workflows
+        </h1>
 
-      <div className="flex-1 p-6">
-        {/* Toolbar */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center gap-4">
+          {/* Not in the mockup, but kept so the list stays filterable. */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               placeholder="Search workflows..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2 text-sm bg-white border border-[var(--border-light)] rounded-lg w-72 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+              className="h-12 w-72 rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
             />
           </div>
           <Link
             href="/workflows/new"
-            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
+            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-5 w-5" strokeWidth={2.4} />
             New Workflow
           </Link>
         </div>
+      </div>
 
         {/* Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 2xl:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-36 bg-white rounded-lg border border-[var(--border-light)] animate-pulse" />
+              <div key={i} className="h-[294px] animate-pulse rounded-xl border border-[#EEF2F6] bg-white" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -124,13 +128,12 @@ export default function WorkflowsPage() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 2xl:grid-cols-3">
             {filtered.map((wf) => (
               <WorkflowCard key={wf.id} workflow={wf} onDelete={handleDelete} />
             ))}
           </div>
         )}
-      </div>
 
       <ConfirmDialog
         open={!!deleteTarget}

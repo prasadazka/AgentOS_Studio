@@ -47,7 +47,7 @@ function InputFieldBuilder({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Input Fields</label>
+        <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Input Fields</label>
         <button
           type="button"
           onClick={addField}
@@ -64,7 +64,7 @@ function InputFieldBuilder({
       )}
 
       {fields.map((field, i) => (
-        <div key={i} className="bg-gray-50 rounded-md border border-[var(--border-light)] p-2 space-y-1.5">
+        <div key={i} className="bg-gray-50 rounded-md border border-gray-200 p-2 space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1">
               <GripVertical className="w-3 h-3 text-gray-300" />
@@ -80,7 +80,7 @@ function InputFieldBuilder({
             value={field.label}
             onChange={(e) => updateField(i, { label: e.target.value, name: e.target.value.toLowerCase().replace(/\s+/g, "_") })}
             placeholder="Field label"
-            className="w-full px-2 py-1 text-[11px] border border-[var(--border-light)] rounded focus:outline-none focus:border-primary-500"
+            className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
           />
 
           <div className="flex items-center gap-1.5">
@@ -88,7 +88,7 @@ function InputFieldBuilder({
               value={field.type}
               onChange={(e) => updateField(i, { type: e.target.value as WorkflowInputField["type"] })}
               title="Field type"
-              className="flex-1 px-2 py-1 text-[11px] border border-[var(--border-light)] rounded focus:outline-none focus:border-primary-500 bg-white"
+              className="flex-1 h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10 cursor-pointer bg-white"
             >
               {FIELD_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label} — {t.hint}</option>
@@ -110,7 +110,7 @@ function InputFieldBuilder({
             value={field.placeholder || ""}
             onChange={(e) => updateField(i, { placeholder: e.target.value })}
             placeholder="Placeholder text..."
-            className="w-full px-2 py-1 text-[11px] border border-[var(--border-light)] rounded focus:outline-none focus:border-primary-500"
+            className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
           />
 
           <input
@@ -118,7 +118,7 @@ function InputFieldBuilder({
             value={field.defaultValue || ""}
             onChange={(e) => updateField(i, { defaultValue: e.target.value })}
             placeholder="Default value..."
-            className="w-full px-2 py-1 text-[11px] border border-[var(--border-light)] rounded focus:outline-none focus:border-primary-500"
+            className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
           />
 
           {field.type === "select" && (
@@ -127,7 +127,7 @@ function InputFieldBuilder({
               value={(field.options || []).join(", ")}
               onChange={(e) => updateField(i, { options: e.target.value.split(",").map((o) => o.trim()).filter(Boolean) })}
               placeholder="Options (comma-separated)"
-              className="w-full px-2 py-1 text-[11px] border border-[var(--border-light)] rounded focus:outline-none focus:border-primary-500"
+              className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
             />
           )}
         </div>
@@ -218,16 +218,19 @@ function AgentConfig({
     <>
       {/* Agent selector */}
       <div>
-        <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Base Agent</label>
+        <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Base Agent</label>
         <select
           title="Base agent"
           value={data.agentName || ""}
           onChange={(e) => handleAgentChange(e.target.value)}
-          className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 bg-white"
+          className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
         >
           <option value="">{hasInlineConfig ? "— Inline Agent (custom config below) —" : "Select agent..."}</option>
           {agents.map((a) => (
-            <option key={a.name} value={a.name}>{a.name}</option>
+            // Names are not unique: a user config can shadow a default.
+            <option key={`${a.is_default ? "default" : "user"}:${a.name}`} value={a.name}>
+              {a.name}
+            </option>
           ))}
         </select>
         {selectedAgent && (
@@ -241,11 +244,11 @@ function AgentConfig({
       {/* Model */}
       {showConfig && (
         <div>
-          <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Model</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Model</label>
           <select
             value={currentModel}
             onChange={(e) => onUpdate(nodeId, { agentModel: e.target.value })}
-            className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 bg-white"
+            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
           >
             <option value="">Select model...</option>
             {Object.entries(MODEL_GROUPS).map(([provider, models]) => (
@@ -264,7 +267,7 @@ function AgentConfig({
             value={currentModel}
             onChange={(e) => onUpdate(nodeId, { agentModel: e.target.value })}
             placeholder="Or type custom model ID..."
-            className="mt-1 w-full px-2.5 py-1.5 text-[10px] border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 font-mono text-gray-600"
+            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 font-mono text-[12px] text-gray-500 outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
           />
         </div>
       )}
@@ -272,7 +275,7 @@ function AgentConfig({
       {/* Temperature */}
       {showConfig && (
         <div>
-          <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">
             Temperature <span className="text-gray-400 normal-case font-normal">({currentTemp})</span>
           </label>
           <input
@@ -295,7 +298,7 @@ function AgentConfig({
       {/* System Prompt */}
       {showConfig && (
         <div>
-          <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">System Prompt</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">System Prompt</label>
           <p className="text-[9px] text-gray-400 mt-0.5 mb-1">
             Drag tools from below into the prompt to insert <code className="bg-gray-100 px-0.5 rounded font-mono">{"{{tool:name}}"}</code> variables
           </p>
@@ -320,7 +323,7 @@ function AgentConfig({
               onUpdate(nodeId, { agentSystemPrompt: updated });
             }}
             className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus:border-primary-500 resize-none leading-relaxed transition-colors ${
-              promptDragOver ? "border-purple-400 bg-purple-50/50 ring-1 ring-purple-300" : "border-[var(--border-light)]"
+              promptDragOver ? "border-purple-400 bg-purple-50/50 ring-1 ring-purple-300" : "border-gray-200"
             }`}
           />
         </div>
@@ -330,7 +333,7 @@ function AgentConfig({
       {showConfig && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Tools</label>
+            <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Tools</label>
             <button
               type="button"
               onClick={() => setShowToolPicker(!showToolPicker)}
@@ -355,7 +358,7 @@ function AgentConfig({
                       e.dataTransfer.setData("text/tool-name", toolName);
                       e.dataTransfer.effectAllowed = "copy";
                     }}
-                    className="flex items-center justify-between px-2 py-1 bg-gray-50 rounded border border-[var(--border-light)] cursor-grab active:cursor-grabbing hover:border-purple-300 hover:bg-purple-50/30 transition-colors"
+                    className="flex items-center justify-between px-2 py-1 bg-gray-50 rounded border border-gray-200 cursor-grab active:cursor-grabbing hover:border-purple-300 hover:bg-purple-50/30 transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <GripVertical className="w-3 h-3 text-gray-300" />
@@ -383,7 +386,7 @@ function AgentConfig({
 
           {/* Tool picker dropdown */}
           {showToolPicker && (
-            <div className="mt-2 border border-[var(--border-light)] rounded-md bg-white shadow-sm overflow-hidden">
+            <div className="mt-2 border border-gray-200 rounded-md bg-white shadow-sm overflow-hidden">
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
                 <input
@@ -391,7 +394,7 @@ function AgentConfig({
                   value={toolSearch}
                   onChange={(e) => setToolSearch(e.target.value)}
                   placeholder="Search tools..."
-                  className="w-full pl-7 pr-2 py-1.5 text-[11px] border-b border-[var(--border-light)] focus:outline-none"
+                  className="w-full pl-7 pr-2 py-1.5 text-[11px] border-b border-gray-200 focus:outline-none"
                   autoFocus
                 />
               </div>
@@ -476,12 +479,12 @@ function ToolConfig({
     <>
       {/* Tool selector */}
       <div>
-        <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Tool</label>
+        <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Tool</label>
         <select
           title="Select tool"
           value={data.toolName || ""}
           onChange={(e) => handleToolChange(e.target.value)}
-          className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 bg-white"
+          className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
         >
           <option value="">Select tool...</option>
           {tools.map((t) => (
@@ -501,7 +504,7 @@ function ToolConfig({
       {data.toolName && !loading && paramNames.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Parameters</label>
+            <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Parameters</label>
             <button
               type="button"
               onClick={() => setShowRawJson(!showRawJson)}
@@ -537,7 +540,7 @@ function ToolConfig({
               onChange={(e) => {
                 try { onUpdate(nodeId, { toolArgs: JSON.parse(e.target.value) }); } catch { /* ignore */ }
               }}
-              className="w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 font-mono h-28 resize-none"
+              className="h-28 w-full resize-none font-mono rounded-lg border border-gray-200 p-3 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
             />
           ) : (
             /* Smart form inputs */
@@ -577,7 +580,7 @@ function ToolConfig({
                         }}
                         placeholder={isRequired ? `${pName} (required)` : pName}
                         className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus:border-primary-500 ${
-                          isRequired && isEmpty ? "border-red-300 bg-red-50/50" : "border-[var(--border-light)]"
+                          isRequired && isEmpty ? "border-red-300 bg-red-50/50" : "border-gray-200"
                         }`}
                       />
                     ) : (
@@ -588,7 +591,7 @@ function ToolConfig({
                         onChange={(e) => updateArg(pName, e.target.value || undefined)}
                         placeholder={isRequired ? `${pName} (required)` : pName}
                         className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus:border-primary-500 ${
-                          isRequired && isEmpty ? "border-red-300 bg-red-50/50" : "border-[var(--border-light)]"
+                          isRequired && isEmpty ? "border-red-300 bg-red-50/50" : "border-gray-200"
                         }`}
                       />
                     )}
@@ -608,7 +611,7 @@ function ToolConfig({
       {/* Fallback if schema failed to load */}
       {data.toolName && !loading && !schema && (
         <div>
-          <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Tool Args (JSON)</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Tool Args (JSON)</label>
           <textarea
             title="Tool arguments"
             placeholder="{}"
@@ -616,7 +619,7 @@ function ToolConfig({
             onChange={(e) => {
               try { onUpdate(nodeId, { toolArgs: JSON.parse(e.target.value) }); } catch { /* ignore */ }
             }}
-            className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 font-mono h-20 resize-none"
+            className="mt-1.5 h-20 w-full resize-none font-mono rounded-lg border border-gray-200 p-3 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
           />
         </div>
       )}
@@ -641,17 +644,17 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
   // Start node — configurable input fields
   if (nodeType === "start") {
     return (
-      <div className="w-72 border-l border-[var(--border-light)] bg-white flex flex-col h-full flex-shrink-0">
-        <div className="flex items-center justify-between px-3 py-3 border-b border-[var(--border-light)]">
+      <div className="flex h-full w-[496px] flex-shrink-0 flex-col border-l border-[#EEF2F6] bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.06)]">
+        <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-gray-200 px-5">
           <div className="flex items-center gap-2">
             <Play className="w-4 h-4 text-emerald-500" />
-            <span className="text-xs font-semibold text-gray-700">Start Config</span>
+            <span className="text-[16px] font-semibold text-gray-900">Start Config</span>
           </div>
-          <button type="button" title="Close panel" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded">
+          <button type="button" title="Close panel" onClick={onClose} className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900">
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 space-y-5 overflow-y-auto p-5">
           <div className="bg-emerald-50 rounded-md p-2 border border-emerald-100">
             <p className="text-[10px] text-emerald-700 leading-relaxed">
               Add fields that appear when someone runs this workflow.
@@ -672,14 +675,14 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
   // End node — no config
   if (nodeType === "end") {
     return (
-      <div className="w-64 border-l border-[var(--border-light)] bg-white flex flex-col h-full flex-shrink-0">
-        <div className="flex items-center justify-between px-3 py-3 border-b border-[var(--border-light)]">
-          <span className="text-xs font-semibold text-gray-700 capitalize">End Node</span>
-          <button type="button" title="Close panel" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded">
+      <div className="flex h-full w-[496px] flex-shrink-0 flex-col border-l border-[#EEF2F6] bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.06)]">
+        <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-gray-200 px-5">
+          <span className="text-[16px] font-semibold capitalize text-gray-900">End Node</span>
+          <button type="button" title="Close panel" onClick={onClose} className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900">
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-3 text-xs text-gray-500">No configuration needed.</div>
+        <div className="p-5 text-[13px] text-gray-500">No configuration needed.</div>
       </div>
     );
   }
@@ -690,28 +693,36 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
   const Icon = icons[nodeType || ""] || Bot;
 
   return (
-    <div className={`${nodeType === "agent" ? "w-72" : "w-64"} border-l border-[var(--border-light)] bg-white flex flex-col h-full flex-shrink-0`}>
-      <div className="flex items-center justify-between px-3 py-3 border-b border-[var(--border-light)]">
-        <div className="flex items-center gap-2">
-          <Icon className="w-4 h-4 text-gray-500" />
-          <span className="text-xs font-semibold text-gray-700 capitalize">{nodeType} Config</span>
+    <div className="flex h-full w-[496px] flex-shrink-0 flex-col border-l border-[#EEF2F6] bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.06)]">
+      <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-gray-200 px-5">
+        <div className="flex items-center gap-2.5">
+          <Icon className="h-5 w-5 text-gray-700" strokeWidth={1.8} />
+          <span className="text-[16px] font-semibold capitalize text-gray-900">
+            {nodeType} Config
+          </span>
         </div>
-        <button type="button" title="Close panel" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded">
-          <X className="w-4 h-4" />
+        <button
+          type="button"
+          title="Close panel"
+          aria-label="Close panel"
+          onClick={onClose}
+          className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+        >
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 space-y-5 overflow-y-auto p-5">
         {/* Label */}
         <div>
-          <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Label</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Label</label>
           <input
             type="text"
             title="Node label"
             placeholder="Node label"
             value={data.label || ""}
             onChange={(e) => onUpdate(node.id, { label: e.target.value })}
-            className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500"
+            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
           />
         </div>
 
@@ -734,12 +745,12 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
         {/* Condition-specific */}
         {nodeType === "condition" && (
           <div>
-            <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Expression</label>
+            <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Expression</label>
             <select
               title="Condition expression"
               value={data.expression || "has_error"}
               onChange={(e) => onUpdate(node.id, { expression: e.target.value })}
-              className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 bg-white"
+              className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
             >
               <option value="has_error">has_error</option>
               <option value="output_contains:">output_contains:</option>
@@ -751,7 +762,7 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
                 placeholder="keyword..."
                 value={data.expression?.replace("output_contains:", "") || ""}
                 onChange={(e) => onUpdate(node.id, { expression: `output_contains:${e.target.value}` })}
-                className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500"
+                className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
               />
             )}
           </div>
@@ -785,11 +796,11 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
             </div>
 
             <div>
-              <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Prompt</label>
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Prompt</label>
               <textarea
                 value={data.approvalPrompt || ""}
                 onChange={(e) => onUpdate(node.id, { approvalPrompt: e.target.value })}
-                className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500 h-20 resize-none"
+                className="mt-1.5 h-20 w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
                 placeholder="What should the human review?"
               />
             </div>
@@ -797,14 +808,14 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
             {/* Only show timeout when manual approval is needed */}
             {!data.autoApprove && (
               <div>
-                <label className="text-[10px] font-medium text-gray-500 uppercase tracking-wide">Timeout (seconds)</label>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Timeout (seconds)</label>
                 <input
                   type="number"
                   title="Timeout in seconds"
                   placeholder="300"
                   value={data.approvalTimeout || 300}
                   onChange={(e) => onUpdate(node.id, { approvalTimeout: parseInt(e.target.value) || 300 })}
-                  className="mt-1 w-full px-2.5 py-1.5 text-xs border border-[var(--border-light)] rounded-md focus:outline-none focus:border-primary-500"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
                 />
               </div>
             )}

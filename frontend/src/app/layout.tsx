@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, MuseoModerno } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/layout/Sidebar";
+import TopNav from "@/components/layout/TopNav";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+// Wordmark only — "Agent OS" in the brand lockup
+const museo = MuseoModerno({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-museo",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "AgentOS Studio",
@@ -23,9 +36,9 @@ export default function RootLayout({
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         />
       </head>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <div className="flex h-screen overflow-hidden">
-          <Sidebar />
+      <body className={`${jakarta.variable} ${museo.variable} font-sans antialiased`}>
+        <div className="flex h-screen flex-col overflow-hidden">
+          <TopNav />
           <main className="flex-1 overflow-auto">{children}</main>
         </div>
       </body>

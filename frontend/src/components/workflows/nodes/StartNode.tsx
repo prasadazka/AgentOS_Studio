@@ -1,50 +1,42 @@
 "use client";
 
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { Play, FormInput } from "lucide-react";
+import { Play } from "lucide-react";
 import type { WorkflowNodeData } from "@/types";
-import NodeDeleteButton from "./NodeDeleteButton";
-import NodeStatusIndicator from "./NodeStatusIndicator";
+import NodeShell, { handleClass } from "./NodeShell";
 
 export default function StartNode({ id, data, selected }: NodeProps & { data: WorkflowNodeData }) {
-  const fieldCount = (data.inputFields as unknown[])?.length || 0;
+  const fields = (data.inputFields as { label: string }[]) || [];
+  const fieldCount = fields.length;
 
   return (
-    <div
-      className={`group relative rounded-lg border-2 bg-white shadow-sm ${
-        selected ? "border-emerald-500 shadow-md" : "border-emerald-300"
-      }`}
+    <NodeShell
+      tone="start"
+      icon={<Play className="h-4 w-4" strokeWidth={2} />}
+      title="Start"
+      nodeId={id}
+      deleteLabel="Start"
+      status={data._runStatus as string | undefined}
+      selected={selected}
+      handles={
+        <Handle type="source" position={Position.Right} className={handleClass("start")} />
+      }
     >
-      <NodeStatusIndicator status={(data._runStatus as string | undefined)} />
-      <NodeDeleteButton nodeId={id} label="Start" />
-
-      <div className="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 rounded-t-md border-b border-emerald-100">
-        <Play className="w-4 h-4 text-emerald-600" />
-        <span className="text-xs font-semibold text-emerald-700">Start</span>
-      </div>
-
       {fieldCount > 0 ? (
-        <div className="px-3 py-2 space-y-0.5">
-          <div className="flex items-center gap-1 text-[10px] text-emerald-600">
-            <FormInput className="w-3 h-3" />
-            <span className="font-medium">{fieldCount} input field{fieldCount > 1 ? "s" : ""}</span>
+        <>
+          <span className="text-[13px] font-semibold text-gray-900">
+            {fieldCount} Field{fieldCount > 1 ? "s" : ""}
+          </span>
+          <div className="mt-0.5 line-clamp-2 max-w-[165px] text-[12px] leading-4 text-gray-500">
+            {fields.slice(0, 4).map((f) => f.label).join(", ")}
+            {fieldCount > 4 && `... +${fieldCount - 4} more`}
           </div>
-          {((data.inputFields as { label: string }[]) || []).slice(0, 3).map((f, i) => (
-            <div key={i} className="text-[10px] text-gray-500 truncate max-w-[140px]">
-              {f.label}
-            </div>
-          ))}
-          {fieldCount > 3 && (
-            <div className="text-[9px] text-gray-400">+{fieldCount - 3} more</div>
-          )}
-        </div>
+        </>
       ) : (
-        <div className="px-3 py-1.5">
-          <div className="text-[10px] text-gray-400 italic">Click to add input fields</div>
-        </div>
+        <span className="text-[12px] italic text-gray-400">
+          Click to add input fields
+        </span>
       )}
-
-      <Handle type="source" position={Position.Right} className="!w-3 !h-3 !bg-emerald-500 !border-2 !border-white" />
-    </div>
+    </NodeShell>
   );
 }

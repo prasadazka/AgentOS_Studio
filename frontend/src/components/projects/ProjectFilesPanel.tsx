@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
+  Folder,
   FolderOpen,
   FileText,
   FileSpreadsheet,
@@ -78,6 +79,7 @@ export default function ProjectFilesPanel({ projectId }: { projectId: string }) 
   const [files, setFiles] = useState<DiskFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(true);
+  const [tab, setTab] = useState<"uploaded" | "generated">("uploaded");
   const [uploading, setUploading] = useState(false);
   const [deleteFileTarget, setDeleteFileTarget] = useState<DiskFile | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -140,54 +142,51 @@ export default function ProjectFilesPanel({ projectId }: { projectId: string }) 
     }
   }
 
+  const visibleFiles = files.filter((f) => f.source === tab);
   const uploadedCount = files.filter((f) => f.source === "uploaded").length;
   const generatedCount = files.filter((f) => f.source === "generated").length;
 
   return (
-    <div className="border-l border-[var(--border-light)] bg-white flex flex-col h-full w-72 flex-shrink-0">
+    <div className="flex h-full w-[312px] flex-shrink-0 flex-col border-l border-gray-200 bg-white">
       {/* Header */}
-      <div
-        className="h-12 flex items-center justify-between px-3 border-b border-[var(--border-light)] cursor-pointer hover:bg-gray-50"
-        onClick={() => setExpanded(!expanded)}
-      >
-        <div className="flex items-center gap-2">
+      <div className="flex h-[67px] shrink-0 items-center gap-1.5 border-b border-gray-200 px-3">
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          title={expanded ? "Collapse file list" : "Expand file list"}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        >
           {expanded ? (
-            <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+            <FolderOpen className="h-5 w-5 shrink-0 text-gray-700" strokeWidth={1.8} />
           ) : (
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <Folder className="h-5 w-5 shrink-0 text-gray-700" strokeWidth={1.8} />
           )}
-          <FolderOpen className="w-4 h-4 text-blue-600" />
-          <span className="text-xs font-semibold text-gray-800">
+          <span className="truncate text-[16px] font-semibold text-gray-900">
             Project Files
           </span>
-          <span className="text-[10px] text-gray-400 font-medium">
-            {files.length}
-          </span>
-        </div>
-        <div className="flex items-center gap-0.5">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              fileInputRef.current?.click();
-            }}
-            disabled={uploading}
-            className="p-1 text-gray-400 hover:text-blue-600 rounded transition-colors"
-            title="Upload files"
-          >
-            <Upload className={cn("w-3.5 h-3.5", uploading && "animate-pulse")} />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setLoading(true);
-              loadFiles();
-            }}
-            className="p-1 text-gray-400 hover:text-gray-600 rounded transition-colors"
-            title="Refresh"
-          >
-            <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
-          </button>
-        </div>
+        </button>
+
+        <button
+          onClick={() => {
+            setLoading(true);
+            loadFiles();
+          }}
+          className="shrink-0 rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          title="Refresh"
+          aria-label="Refresh files"
+        >
+          <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+        </button>
+
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploading}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary-600 pl-2.5 pr-3 text-[13px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
+        >
+          <Upload className={cn("h-4 w-4", uploading && "animate-pulse")} strokeWidth={2.2} />
+          Upload
+        </button>
+
         <input
           ref={fileInputRef}
           type="file"
@@ -201,37 +200,39 @@ export default function ProjectFilesPanel({ projectId }: { projectId: string }) 
 
       {expanded && (
         <div className="flex-1 overflow-y-auto">
-          {/* Stats bar */}
-          {files.length > 0 && (
-            <div className="flex gap-3 px-3 py-2 border-b border-[var(--border-light)] text-[10px] text-gray-500">
-              {uploadedCount > 0 && (
-                <span className="flex items-center gap-1">
-                  <Upload className="w-3 h-3" />
-                  {uploadedCount} uploaded
-                </span>
-              )}
-              {generatedCount > 0 && (
-                <span className="flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
-                  {generatedCount} generated
-                </span>
-              )}
-            </div>
-          )}
+          {/* Source tabs */}
+          <div className="flex gap-2 px-4 py-3">
+            {(["uploaded", "generated"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={cn(
+                  "flex h-8 flex-1 items-center justify-center rounded-md text-[13px] font-semibold transition-colors",
+                  tab === key
+                    ? "bg-primary-600 text-white"
+                    : "bg-primary-50 text-gray-500 hover:text-gray-900"
+                )}
+              >
+                {key === "uploaded" ? "Upload" : "Generated"} (
+                {key === "uploaded" ? uploadedCount : generatedCount})
+              </button>
+            ))}
+          </div>
 
           {/* File tree */}
           {loading && files.length === 0 ? (
             <div className="text-xs text-gray-400 text-center py-6">
               Loading files...
             </div>
-          ) : files.length === 0 ? (
-            <div className="text-xs text-gray-400 text-center py-6">
-              No files yet
+          ) : visibleFiles.length === 0 ? (
+            <div className="py-6 text-center text-xs text-gray-400">
+              {tab === "uploaded" ? "No uploaded files yet" : "No generated files yet"}
             </div>
           ) : (
             <div className="py-1">
               <FolderTreeNode
-                node={buildTree(files)}
+                node={buildTree(visibleFiles)}
                 projectId={projectId}
                 depth={0}
                 isRoot

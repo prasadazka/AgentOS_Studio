@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Save, Play, Loader2, ArrowLeft, ToggleLeft, ToggleRight, CheckCircle2, CloudOff } from "lucide-react";
+import {
+  Save,
+  Play,
+  Loader2,
+  ChevronLeft,
+  Pencil,
+  CheckCircle2,
+  CloudOff,
+} from "lucide-react";
 import Link from "next/link";
-
-const STATUS_BADGES: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-600",
-  ready: "bg-blue-100 text-blue-600",
-  running: "bg-amber-100 text-amber-600",
-  paused: "bg-orange-100 text-orange-600",
-  completed: "bg-emerald-100 text-emerald-600",
-  error: "bg-red-100 text-red-600",
-};
 
 interface WorkflowToolbarProps {
   name: string;
@@ -28,7 +27,6 @@ interface WorkflowToolbarProps {
 
 export default function WorkflowToolbar({
   name,
-  status,
   onNameChange,
   onSave,
   onRun,
@@ -39,15 +37,19 @@ export default function WorkflowToolbar({
   saveToast,
 }: WorkflowToolbarProps) {
   const [editing, setEditing] = useState(false);
-  const badgeClass = STATUS_BADGES[status] || STATUS_BADGES.draft;
 
   return (
-    <div className="h-12 flex items-center justify-between px-3 border-b border-[var(--border-light)] bg-white flex-shrink-0 relative">
-      <div className="flex items-center gap-3">
-        <Link href="/workflows" className="p-1.5 text-gray-400 hover:text-gray-600 rounded transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
+    <div className="relative flex h-[58px] flex-shrink-0 items-center justify-between border-b border-gray-200 bg-white px-5">
+      <Link
+        href="/workflows"
+        className="flex items-center gap-2 text-[16px] font-semibold text-gray-900 transition-colors hover:text-primary-600"
+      >
+        <ChevronLeft className="h-5 w-5" strokeWidth={2} />
+        Back to Workflow
+      </Link>
 
+      {/* Breadcrumb title — centred */}
+      <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
         {editing ? (
           <input
             type="text"
@@ -56,72 +58,93 @@ export default function WorkflowToolbar({
             onBlur={() => setEditing(false)}
             onKeyDown={(e) => e.key === "Enter" && setEditing(false)}
             autoFocus
-            className="text-sm font-semibold text-gray-900 px-2 py-1 border border-primary-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 w-60"
+            aria-label="Workflow name"
+            className="w-72 rounded-md border border-primary-300 px-2 py-1 text-[16px] font-semibold text-gray-900 outline-none focus:ring-4 focus:ring-primary-600/10"
           />
         ) : (
-          <button type="button" onClick={() => setEditing(true)} className="text-sm font-semibold text-gray-900 hover:text-primary-600 transition-colors">
-            {name || "Untitled Workflow"}
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            title="Rename workflow"
+            className="flex items-center gap-2 text-[16px] text-gray-900 transition-colors hover:text-primary-600"
+          >
+            <span className="text-gray-500">Workflows /</span>
+            <span className="font-semibold">{name || "Untitled Workflow"}</span>
+            <Pencil className="h-3.5 w-3.5 text-gray-400" />
           </button>
         )}
-
-        <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${badgeClass}`}>
-          {status}
-        </span>
       </div>
 
-      {/* Save toast — centered */}
+      {/* Save toast */}
       {saveToast && (
         <div
-          className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium shadow-sm border animate-fade-in-down ${
+          className={`animate-fade-in-down absolute left-1/2 top-[52px] flex -translate-x-1/2 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium shadow-sm ${
             saveToast === "saved"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-              : "bg-gray-50 border-gray-200 text-gray-500"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-gray-200 bg-gray-50 text-gray-500"
           }`}
         >
           {saveToast === "saved" ? (
-            <><CheckCircle2 className="w-3 h-3" /> Saved</>
+            <>
+              <CheckCircle2 className="h-3 w-3" /> Saved
+            </>
           ) : (
-            <><CloudOff className="w-3 h-3" /> Auto-save off</>
+            <>
+              <CloudOff className="h-3 w-3" /> Auto-save off
+            </>
           )}
         </div>
       )}
 
-      <div className="flex items-center gap-2">
-        {/* Auto-save toggle */}
+      <div className="flex items-center gap-3">
+        {/* Auto-save switch */}
         <button
           type="button"
+          role="switch"
+          aria-checked={autoSave}
           onClick={onAutoSaveToggle}
-          title={autoSave ? "Auto-save on — click to disable" : "Auto-save off — click to enable"}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+          title={
             autoSave
-              ? "text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100"
-              : "text-gray-500 bg-gray-50 border-gray-200 hover:bg-gray-100"
+              ? "Auto-save on — click to disable"
+              : "Auto-save off — click to enable"
+          }
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+            autoSave ? "bg-primary-600" : "bg-gray-300"
           }`}
         >
-          {autoSave ? (
-            <ToggleRight className="w-4 h-4" />
-          ) : (
-            <ToggleLeft className="w-4 h-4" />
-          )}
-          <span className="hidden sm:inline">Auto-save</span>
+          <span className="sr-only">Auto-save</span>
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+              autoSave ? "left-[22px]" : "left-0.5"
+            }`}
+          />
         </button>
 
         <button
           type="button"
           onClick={onSave}
           disabled={isSaving}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-[var(--border-light)] rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+          className="flex h-9 items-center gap-2 rounded-lg bg-success px-4 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
           Save
         </button>
+
         <button
           type="button"
           onClick={onRun}
           disabled={isRunning}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
+          className="flex h-9 items-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
         >
-          {isRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+          {isRunning ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Play className="h-4 w-4" />
+          )}
           Run
         </button>
       </div>

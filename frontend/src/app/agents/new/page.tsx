@@ -9,11 +9,8 @@ import {
   Plus,
   X,
   Loader2,
-  Check,
-  Pencil,
 } from "lucide-react";
-import Link from "next/link";
-import Header from "@/components/layout/Header";
+import Modal from "@/components/ui/Modal";
 import { api } from "@/lib/api";
 import { MODELS, MODEL_IDS } from "@/lib/models";
 import type { Agent, Tool } from "@/types";
@@ -26,10 +23,15 @@ const MODEL_GROUPS = MODELS.reduce<Record<string, typeof MODELS>>((acc, m) => {
 
 type Step = "describe" | "review" | "manual";
 
+const FIELD =
+  "h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10";
+const LABEL = "text-[14px] font-semibold leading-4 text-black";
+
 export default function CreateAgentPage() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("describe");
+  const [step, setStep] = useState<Step>("manual");
   const [tools, setTools] = useState<Tool[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   // Step 1: Description
   const [description, setDescription] = useState("");
@@ -52,9 +54,14 @@ export default function CreateAgentPage() {
   // Track the name that was saved on the backend (from generate)
   const [savedName, setSavedName] = useState("");
 
+  function close() {
+    router.push("/agents");
+  }
+
   // --- Smart Generate ---
   async function handleGenerate() {
     if (!description.trim()) return;
+    setError(null);
     setGenerating(true);
     try {
       const result = await api<Agent>("/api/agents/generate", {
@@ -72,7 +79,7 @@ export default function CreateAgentPage() {
       setModel(result.model || "gpt-4o-mini");
       setStep("review");
     } catch (e) {
-      alert(`Generation failed: ${e}`);
+      setError(`Generation failed: ${e}`);
     } finally {
       setGenerating(false);
     }
@@ -80,50 +87,44 @@ export default function CreateAgentPage() {
 
   // --- Save and Chat (from review step) ---
   async function handleSaveAndChat() {
-    if (!name.trim()) return alert("Agent name is required");
+    if (!name.trim()) return setError("Agent name is required.");
+    setError(null);
     setSaving(true);
     try {
-      // If user changed the name or config, re-save
-      const needsResave =
-        name.trim() !== savedName ||
-        true; // always save to pick up edits to tools/prompt/etc.
-
-      if (needsResave) {
-        // Delete the old generated agent if name changed
-        if (savedName && savedName !== name.trim()) {
-          try {
-            await api(`/api/agents/${encodeURIComponent(savedName)}`, {
-              method: "DELETE",
-            });
-          } catch {
-            // ignore if delete fails (might not exist)
-          }
+      // Delete the old generated agent if the name changed
+      if (savedName && savedName !== name.trim()) {
+        try {
+          await api(`/api/agents/${encodeURIComponent(savedName)}`, {
+            method: "DELETE",
+          });
+        } catch {
+          // ignore if delete fails (might not exist)
         }
-
-        await api("/api/agents", {
-          method: "POST",
-          body: JSON.stringify({
-            name: name.trim(),
-            tools: selectedTools,
-            model,
-            temperature,
-            system_prompt: systemPrompt || null,
-            max_iterations: maxIterations,
-          }),
-        });
       }
+
+      await api("/api/agents", {
+        method: "POST",
+        body: JSON.stringify({
+          name: name.trim(),
+          tools: selectedTools,
+          model,
+          temperature,
+          system_prompt: systemPrompt || null,
+          max_iterations: maxIterations,
+        }),
+      });
 
       router.push(`/agents/${encodeURIComponent(name.trim())}/chat`);
     } catch (e) {
-      alert(`Failed to save agent: ${e}`);
-    } finally {
+      setError(`Failed to save agent: ${e}`);
       setSaving(false);
     }
   }
 
   // --- Manual Create ---
   async function handleCreate() {
-    if (!name.trim()) return alert("Agent name is required");
+    if (!name.trim()) return setError("Agent name is required.");
+    setError(null);
     setSaving(true);
     try {
       await api("/api/agents", {
@@ -139,8 +140,7 @@ export default function CreateAgentPage() {
       });
       router.push("/agents");
     } catch (e) {
-      alert(`Failed to create agent: ${e}`);
-    } finally {
+      setError(`Failed to create agent: ${e}`);
       setSaving(false);
     }
   }
@@ -159,287 +159,160 @@ export default function CreateAgentPage() {
       t.category.toLowerCase().includes(toolSearch.toLowerCase())
   );
 
+  const title =
+    step === "describe"
+      ? "Describe Your Agent"
+      : step === "review"
+        ? "Review Generated Agent"
+        : "Create New Agent";
+
   return (
-    <div className="flex flex-col h-full">
-      <Header title="Create Agent" />
-
-      <div className="flex-1 p-6 max-w-3xl">
-        <Link
-          href="/agents"
-          className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-5"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Agents
-        </Link>
-
-        {/* ========== STEP 1: Describe ========== */}
-        {step === "describe" && (
-          <div className="space-y-5">
-            {/* AI Generation Card */}
-            <div className="bg-white rounded-lg border border-primary-200 p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-primary-600" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-gray-900">
-                    Describe your agent
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    AI will generate the prompt, pick tools, and configure
-                    everything
-                  </p>
-                </div>
-              </div>
-
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="e.g., A data analyst agent that can read CSV files, clean data, run SQL queries, and create visualizations..."
-                rows={4}
-                className="w-full px-3 py-2.5 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 resize-none mb-4"
-                disabled={generating}
-              />
-
-              <button
-                onClick={handleGenerate}
-                disabled={generating || !description.trim()}
-                className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {generating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4" />
-                    Generate Agent
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Divider */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-[var(--border-light)]" />
-              <span className="text-xs text-gray-400">or</span>
-              <div className="flex-1 h-px bg-[var(--border-light)]" />
-            </div>
-
-            {/* Manual */}
+    <Modal
+      title={title}
+      onClose={close}
+      footer={
+        <>
+          {step === "review" ? (
             <button
-              onClick={() => setStep("manual")}
-              className="w-full py-3 border border-[var(--border)] rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+              type="button"
+              onClick={() => setStep("describe")}
+              className="flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
             >
-              Configure manually
+              <ArrowLeft className="h-4 w-4" />
+              Re-describe
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={close}
+              className="flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+            >
+              Close
+            </button>
+          )}
+
+          {step === "describe" && (
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={generating || !description.trim()}
+              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {generating ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              {generating ? "Generating..." : "Generate Agent"}
+            </button>
+          )}
+
+          {step === "review" && (
+            <button
+              type="button"
+              onClick={handleSaveAndChat}
+              disabled={saving || !name.trim()}
+              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="h-4 w-4" />
+              )}
+              {saving ? "Saving..." : "Save & Start Chatting"}
+            </button>
+          )}
+
+          {step === "manual" && (
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={saving || !name.trim()}
+              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.4} />
+              {saving ? "Creating..." : "Create Agent"}
+            </button>
+          )}
+        </>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        {/* Mode toggle */}
+        {step !== "review" && (
+          <div className="flex items-center justify-between">
+            <p className="text-[13px] leading-5 text-[#A5A6B5]">
+              {step === "manual"
+                ? "Configure the agent's model, tools and prompt."
+                : "AI will write the prompt, pick tools, and configure everything."}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setStep(step === "manual" ? "describe" : "manual");
+                setError(null);
+              }}
+              className="shrink-0 text-[13px] font-semibold text-primary-600 hover:text-primary-700"
+            >
+              {step === "manual" ? "Use AI instead" : "Configure manually"}
             </button>
           </div>
         )}
 
-        {/* ========== STEP 2: Review Generated Config ========== */}
-        {step === "review" && (
-          <div className="space-y-5">
-            <div className="bg-white rounded-lg border border-[var(--border-light)] p-6 space-y-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">
-                    <Check className="w-4 h-4 text-[var(--success)]" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-gray-900">
-                      Agent Generated
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      Review and edit before saving
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setStep("describe")}
-                  className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
-                >
-                  <ArrowLeft className="w-3 h-3" />
-                  Re-describe
-                </button>
-              </div>
-
-              {/* Editable Name */}
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Agent Name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
-                />
-              </div>
-
-              {/* Model & Temp & Iterations */}
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">
-                    Model
-                  </label>
-                  <select
-                    value={model}
-                    onChange={(e) => setModel(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 bg-white"
-                  >
-                    {Object.entries(MODEL_GROUPS).map(([provider, models]) => (
-                      <optgroup key={provider} label={provider}>
-                        {models.map((m) => (
-                          <option key={m.id} value={m.id}>{m.label} ({m.context})</option>
-                        ))}
-                      </optgroup>
-                    ))}
-                    {!MODEL_IDS.includes(model) && model && (
-                      <option value={model}>{model}</option>
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">
-                    Temperature: {temperature}
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="2"
-                    step="0.1"
-                    value={temperature}
-                    onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                    className="w-full mt-2 accent-primary-600"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">
-                    Max Iterations: {maxIterations}
-                  </label>
-                  <input
-                    type="range"
-                    min="5"
-                    max="75"
-                    step="5"
-                    value={maxIterations}
-                    onChange={(e) =>
-                      setMaxIterations(parseInt(e.target.value))
-                    }
-                    className="w-full mt-2 accent-primary-600"
-                  />
-                </div>
-              </div>
-
-              {/* Tools */}
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Tools ({selectedTools.length} selected)
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedTools.map((t) => (
-                    <span
-                      key={t}
-                      className="inline-flex items-center gap-1 text-xs px-2 py-1 bg-primary-50 text-primary-700 rounded-md"
-                    >
-                      {t}
-                      <button onClick={() => toggleTool(t)}>
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
-                  <button
-                    onClick={() => setStep("manual")}
-                    className="text-xs px-2 py-1 text-gray-500 border border-dashed border-gray-300 rounded-md hover:border-gray-400 transition-colors"
-                  >
-                    + Add tools
-                  </button>
-                </div>
-              </div>
-
-              {/* System Prompt */}
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1 flex items-center gap-1">
-                  System Prompt
-                  <Pencil className="w-3 h-3 text-gray-400" />
-                </label>
-                <textarea
-                  value={systemPrompt}
-                  onChange={(e) => setSystemPrompt(e.target.value)}
-                  rows={10}
-                  className="w-full px-3 py-2 text-xs font-mono border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 resize-y"
-                />
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  onClick={handleSaveAndChat}
-                  disabled={saving || !name.trim()}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    <>
-                      <ArrowRight className="w-4 h-4" />
-                      Save &amp; Start Chatting
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+        {/* ========== STEP 1: Describe ========== */}
+        {step === "describe" && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="agent-description" className={LABEL}>
+              What should this agent do?
+            </label>
+            <textarea
+              id="agent-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="e.g., A data analyst agent that can read CSV files, clean data, run SQL queries, and create visualizations..."
+              disabled={generating}
+              className="h-[200px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 disabled:opacity-50"
+            />
           </div>
         )}
 
-        {/* ========== MANUAL MODE ========== */}
-        {step === "manual" && (
-          <div className="bg-white rounded-lg border border-[var(--border-light)] p-6 space-y-5">
-            <div className="flex items-center justify-between mb-1">
-              <h2 className="text-sm font-semibold text-gray-900">
-                Manual Configuration
-              </h2>
-              <button
-                onClick={() => setStep("describe")}
-                className="text-xs text-primary-600 hover:text-primary-700"
-              >
-                Use AI instead
-              </button>
-            </div>
-
-            {/* Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        {/* ========== STEP 2 / MANUAL: shared config fields ========== */}
+        {step !== "describe" && (
+          <>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="agent-name" className={LABEL}>
                 Agent Name
               </label>
               <input
+                id="agent-name"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError(null);
+                }}
                 placeholder="e.g., ResearchAssistant"
-                className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                className={FIELD}
               />
             </div>
 
-            {/* Model & Temperature */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <div className="grid grid-cols-2 gap-5">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="agent-model" className={LABEL}>
                   Model
                 </label>
                 <select
+                  id="agent-model"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 bg-white"
+                  className={`${FIELD} cursor-pointer bg-white`}
                 >
                   {Object.entries(MODEL_GROUPS).map(([provider, models]) => (
                     <optgroup key={provider} label={provider}>
                       {models.map((m) => (
-                        <option key={m.id} value={m.id}>{m.label} ({m.context})</option>
+                        <option key={m.id} value={m.id}>
+                          {m.label} ({m.context})
+                        </option>
                       ))}
                     </optgroup>
                   ))}
@@ -448,54 +321,81 @@ export default function CreateAgentPage() {
                   )}
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="agent-temperature" className={LABEL}>
                   Temperature: {temperature}
                 </label>
                 <input
+                  id="agent-temperature"
                   type="range"
                   min="0"
                   max="2"
                   step="0.1"
                   value={temperature}
                   onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                  className="w-full mt-2 accent-primary-600"
+                  className="mt-3 w-full accent-primary-600"
                 />
               </div>
             </div>
 
+            {step === "review" && (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="agent-iterations" className={LABEL}>
+                  Max Iterations: {maxIterations}
+                </label>
+                <input
+                  id="agent-iterations"
+                  type="range"
+                  min="5"
+                  max="75"
+                  step="5"
+                  value={maxIterations}
+                  onChange={(e) => setMaxIterations(parseInt(e.target.value))}
+                  className="mt-1 w-full accent-primary-600"
+                />
+              </div>
+            )}
+
             {/* Tools */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL}>
                 Tools ({selectedTools.length} selected)
               </label>
+
               {selectedTools.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-2">
+                <div className="flex flex-wrap gap-1.5">
                   {selectedTools.map((t) => (
                     <span
                       key={t}
-                      className="inline-flex items-center gap-1 text-xs px-2 py-1 bg-primary-50 text-primary-700 rounded-md"
+                      className="inline-flex items-center gap-1 rounded-md bg-primary-50 px-2 py-1 text-[12px] text-primary-600"
                     >
                       {t}
-                      <button onClick={() => toggleTool(t)}>
-                        <X className="w-3 h-3" />
+                      <button
+                        type="button"
+                        onClick={() => toggleTool(t)}
+                        aria-label={`Remove ${t}`}
+                      >
+                        <X className="h-3 w-3" />
                       </button>
                     </span>
                   ))}
                 </div>
               )}
+
               <input
                 type="text"
                 placeholder="Search tools..."
                 value={toolSearch}
                 onChange={(e) => setToolSearch(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg mb-2 focus:outline-none focus:border-primary-500"
+                className={FIELD}
               />
-              <div className="max-h-48 overflow-y-auto border border-[var(--border-light)] rounded-lg">
+
+              <div className="max-h-[180px] overflow-y-auto rounded-lg border border-gray-200">
                 {filteredTools.map((tool) => (
                   <label
                     key={tool.name}
-                    className="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 cursor-pointer text-sm border-b border-[var(--border-light)] last:border-0"
+                    className="flex cursor-pointer items-center gap-2.5 border-b border-gray-100 px-3 py-2 text-[13px] last:border-0 hover:bg-gray-50"
                   >
                     <input
                       type="checkbox"
@@ -504,7 +404,7 @@ export default function CreateAgentPage() {
                       className="rounded accent-primary-600"
                     />
                     <span className="text-gray-900">{tool.name}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded ml-auto">
+                    <span className="ml-auto rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500">
                       {tool.category}
                     </span>
                   </label>
@@ -512,32 +412,28 @@ export default function CreateAgentPage() {
               </div>
             </div>
 
-            {/* System Prompt */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            {/* System Prompt — 688x200 in the export */}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="agent-prompt" className={LABEL}>
                 System Prompt
               </label>
               <textarea
+                id="agent-prompt"
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder="You are a helpful AI assistant..."
-                rows={4}
-                className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-primary-500 resize-none"
+                className="h-[200px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
               />
             </div>
+          </>
+        )}
 
-            {/* Create */}
-            <button
-              onClick={handleCreate}
-              disabled={saving || !name.trim()}
-              className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Plus className="w-4 h-4" />
-              {saving ? "Creating..." : "Create Agent"}
-            </button>
-          </div>
+        {error && (
+          <p role="alert" className="text-[13px] font-medium text-danger">
+            {error}
+          </p>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

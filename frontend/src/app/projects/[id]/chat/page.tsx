@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, FolderOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { ChevronLeft, PanelRightClose, PanelRightOpen } from "lucide-react";
 import SessionSidebar from "@/components/projects/SessionSidebar";
 import ProjectFilesPanel from "@/components/projects/ProjectFilesPanel";
 import MessageBubble from "@/components/chat/MessageBubble";
@@ -178,51 +178,52 @@ export default function ProjectChatPage() {
   }
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full bg-white">
       {/* Session sidebar */}
-      <SessionSidebar
-        sessions={sessions}
-        activeId={activeSessionId}
-        onSelect={setActiveSessionId}
-        onCreate={handleNewSession}
-        onDelete={handleDeleteSession}
-        onRename={handleRenameSession}
-        onClearAll={() => setShowClearAll(true)}
-      />
+      <aside className="flex w-[270px] shrink-0 flex-col border-r border-gray-200">
+        <div className="flex h-[67px] shrink-0 items-center border-b border-gray-200 px-5">
+          <Link
+            href="/projects"
+            className="flex items-center gap-2 text-[16px] font-semibold text-gray-900 transition-colors hover:text-primary-600"
+          >
+            <ChevronLeft className="h-5 w-5" strokeWidth={2} />
+            Back to Projects
+          </Link>
+        </div>
+
+        <SessionSidebar
+          sessions={sessions}
+          activeId={activeSessionId}
+          onSelect={setActiveSessionId}
+          onCreate={handleNewSession}
+          onDelete={handleDeleteSession}
+          onRename={handleRenameSession}
+          onClearAll={() => setShowClearAll(true)}
+        />
+      </aside>
 
       {/* Chat area */}
-      <div className="flex-1 flex flex-col h-full min-w-0">
+      <div className="flex h-full min-w-0 flex-1 flex-col">
         {/* Header */}
-        <div className="h-14 bg-white border-b border-[var(--border-light)] flex items-center px-6 gap-3">
-          <Link
-            href={`/projects/${id}`}
-            className="text-gray-400 hover:text-gray-600"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <FolderOpen className="w-4 h-4 text-blue-600" />
-          <span className="font-semibold text-sm text-gray-900">
+        <div className="relative flex h-[67px] shrink-0 items-center justify-center border-b border-gray-200 px-6">
+          <h1 className="truncate text-[18px] font-semibold text-gray-900">
             {project?.name || "Project"}
-          </span>
-          <span className="text-xs text-gray-400">
-            {project?.agent_name}
-          </span>
-          <div className="flex-1" />
+          </h1>
           <button
             onClick={() => setFilesOpen(!filesOpen)}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+            className="absolute right-6 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
             title={filesOpen ? "Hide files" : "Show files"}
           >
             {filesOpen ? (
-              <PanelRightClose className="w-4 h-4" />
+              <PanelRightClose className="h-4 w-4" />
             ) : (
-              <PanelRightOpen className="w-4 h-4" />
+              <PanelRightOpen className="h-4 w-4" />
             )}
           </button>
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 bg-gray-50">
+        <div className="flex-1 space-y-6 overflow-y-auto bg-white px-8 py-6">
           {!loaded ? (
             <div className="text-center text-sm text-gray-400 py-8">
               Loading messages...

@@ -24,9 +24,16 @@ const navItems = [
   { href: "/map", label: "Map View", icon: Globe },
 ];
 
+// Full-bleed routes that own the whole viewport (no app chrome).
+const CHROMELESS_ROUTES = ["/login", "/forgot-password"];
+
 export default function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+
+  if (CHROMELESS_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"))) {
+    return null;
+  }
 
   return (
     <aside

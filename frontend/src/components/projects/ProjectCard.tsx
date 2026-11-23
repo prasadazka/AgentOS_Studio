@@ -2,10 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FolderOpen, MessageSquare, Trash2, Bot, FileText, Wrench, Cpu } from "lucide-react";
+import { MessageSquare, Trash2, Bot, FileText } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Project, Agent } from "@/types";
 
+/**
+ * Project card, traced from the Figma export: 420x211 with a 7px indigo spine,
+ * 22px gutters, a 38px icon tile, pill chips for model and tool count, and a
+ * divider above the footer row.
+ */
 export default function ProjectCard({
   project,
   onDelete,
@@ -22,78 +27,89 @@ export default function ProjectCard({
   }, [project.agent_name]);
 
   return (
-    <div className="bg-white rounded-lg border border-[var(--border-light)] p-4 hover:shadow-card transition-shadow">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center">
-            <FolderOpen className="w-5 h-5 text-blue-600" />
-          </div>
-          <div>
-            <h3 className="font-medium text-sm text-gray-900">{project.name}</h3>
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              <Bot className="w-3 h-3" />
-              {project.agent_name}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="relative flex h-[211px] flex-col overflow-hidden rounded-lg border border-[#EEF2F6] bg-white pl-[22px] pr-[22px] transition-shadow hover:shadow-card-hover">
+      {/* Brand spine */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[7px] bg-primary-600"
+      />
 
-      {project.description && (
-        <p className="text-xs text-gray-500 mb-3 line-clamp-2">
-          {project.description}
-        </p>
-      )}
-
-      {/* Agent details */}
-      {agent && (
-        <div className="flex items-center gap-3 text-[11px] text-gray-500 mb-3 px-2.5 py-2 bg-gray-50 rounded-md">
-          <span className="flex items-center gap-1" title="Model">
-            <Cpu className="w-3 h-3 text-gray-400" />
-            {agent.model}
-          </span>
-          <span className="flex items-center gap-1" title="Tools">
-            <Wrench className="w-3 h-3 text-gray-400" />
-            {agent.tools.length}
-          </span>
-        </div>
-      )}
-
-      <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
-        <span className="flex items-center gap-1">
-          <FileText className="w-3 h-3" />
-          {project.file_count ?? 0} files
+      {/* Header */}
+      <div className="flex items-start gap-3 pt-[15px]">
+        <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded bg-primary-50 text-primary-600">
+          <Bot className="h-5 w-5" strokeWidth={1.6} />
         </span>
-        <span className="flex items-center gap-1">
-          <MessageSquare className="w-3 h-3" />
-          {project.session_count ?? 0} chats
-        </span>
-      </div>
 
-      <div className="flex items-center gap-2 pt-3 border-t border-[var(--border-light)]">
-        <Link
-          href={`/projects/${project.id}/chat`}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-xs font-medium rounded-md hover:bg-primary-700 transition-colors"
-        >
-          <MessageSquare className="w-3.5 h-3.5" />
-          Chat
-        </Link>
-        <Link
-          href={`/projects/${project.id}`}
-          className="px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 rounded-md transition-colors"
-        >
-          Details
-        </Link>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[18px] font-semibold leading-6 text-gray-900">
+            {project.name}
+          </h3>
+          <p className="truncate text-[13px] leading-5 text-gray-500">
+            {project.agent_name}
+          </p>
+        </div>
+
         {onDelete && (
           <button
             type="button"
             onClick={() => onDelete(project.id)}
-            className="ml-auto p-1.5 text-gray-400 hover:text-[var(--danger)] rounded-md hover:bg-red-50 transition-colors"
             title="Delete project"
+            aria-label={`Delete ${project.name}`}
+            className="-mr-1 shrink-0 rounded p-1 text-gray-500 transition-colors hover:bg-red-50 hover:text-danger"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="h-5 w-5" strokeWidth={1.5} />
           </button>
         )}
       </div>
+
+      {/* Description */}
+      <p className="mt-3 line-clamp-1 text-[16px] font-semibold leading-6 text-gray-900">
+        {project.description || "No description"}
+      </p>
+
+      {/* Chips */}
+      <div className="mt-2 flex items-center gap-3">
+        {agent && <Chip>{agent.model}</Chip>}
+        {agent && <Chip>{agent.tools.length} Tools</Chip>}
+      </div>
+
+      {/* Footer */}
+      <div className="mt-auto border-t border-[#EEF2F6] pb-[17px] pt-3">
+        <div className="flex items-center gap-4">
+          <span className="flex items-center gap-1.5 text-[13px] text-gray-700">
+            <FileText className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
+            {project.file_count ?? 0} files
+          </span>
+          <span className="flex items-center gap-1.5 text-[13px] text-gray-700">
+            <MessageSquare className="h-4 w-4 text-gray-500" strokeWidth={1.5} />
+            {project.session_count ?? 0} chats
+          </span>
+
+          <div className="ml-auto flex items-center gap-2.5">
+            <Link
+              href={`/projects/${project.id}`}
+              className="flex h-10 items-center justify-center rounded-lg border border-[#EEF2F6] px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+            >
+              Details
+            </Link>
+            <Link
+              href={`/projects/${project.id}/chat`}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700"
+            >
+              <MessageSquare className="h-4 w-4" strokeWidth={2} />
+              Chat
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex h-5 items-center rounded-full bg-primary-50 px-2.5 text-[11px] leading-5 text-gray-500">
+      {children}
+    </span>
   );
 }

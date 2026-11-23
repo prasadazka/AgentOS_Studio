@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
-import Header from "@/components/layout/Header";
+import { Plus, Search, Bot } from "lucide-react";
 import AgentCard from "@/components/agents/AgentCard";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { api } from "@/lib/api";
@@ -51,57 +50,62 @@ export default function AgentsPage() {
   );
 
   return (
-    <div className="flex flex-col h-full">
-      <Header title="Agents" />
+    <div className="min-h-full bg-white px-[30px] py-8">
+      {/* Page header */}
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="flex items-center gap-4 text-[40px] font-semibold leading-[50px] text-gray-900">
+          <Bot className="h-10 w-10" strokeWidth={1.8} />
+          Agents
+        </h1>
 
-      <div className="flex-1 p-6">
-        {/* Toolbar */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center gap-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="Search agents..."
+              placeholder="Search Agents"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2 text-sm bg-white border border-[var(--border-light)] rounded-lg w-72 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+              className="h-12 w-[220px] rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
             />
           </div>
           <Link
             href="/agents/new"
-            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
+            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-5 w-5" strokeWidth={2.4} />
             Create Agent
           </Link>
         </div>
-
-        {/* Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="h-44 bg-white rounded-lg border border-[var(--border-light)] animate-pulse"
-              />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            {search ? "No agents match your search." : "No agents yet."}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((agent) => (
-              <AgentCard
-                key={agent.name}
-                agent={agent}
-                onDelete={handleDelete}
-              />
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div
+              key={i}
+              className="h-[369px] animate-pulse rounded-lg border border-[#EEF2F6] bg-white"
+            />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="py-12 text-center text-sm text-gray-500">
+          {search ? "No agents match your search." : "No agents yet."}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          {filtered.map((agent) => (
+            <AgentCard
+              // Names are not unique: a user config can shadow a default of
+              // the same name, so scope the key by origin.
+              key={`${agent.is_default ? "default" : "user"}:${agent.name}`}
+              agent={agent}
+              onDelete={handleDelete}
+            />
+          ))}
+        </div>
+      )}
 
       <ConfirmDialog
         open={!!deleteTarget}

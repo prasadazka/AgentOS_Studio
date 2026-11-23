@@ -30,8 +30,8 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
   return (
     <div className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && (
-        <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <Bot className="w-4 h-4 text-primary-600" />
+        <div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary-50">
+          <Bot className="h-4 w-4 text-primary-600" />
         </div>
       )}
 
@@ -51,7 +51,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
 
         {/* Thinking indicator */}
         {!isUser && message.isStreaming && !message.content && (
-          <div className="rounded-2xl px-4 py-2.5 text-sm bg-white border border-[var(--border-light)] text-gray-400 rounded-tl-md flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl bg-primary-50 px-4 py-2.5 text-sm text-gray-500">
             <span className="flex gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0ms" }} />
               <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -65,10 +65,10 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
         {message.content && (
           <div className="relative group">
             <div
-              className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed overflow-hidden ${
+              className={`relative overflow-visible rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
                 isUser
-                  ? "bg-primary-600 text-white rounded-tr-md"
-                  : "bg-white border border-[var(--border-light)] text-gray-800 rounded-tl-md"
+                  ? "bg-primary-600 text-white after:absolute after:right-[-7px] after:top-3 after:border-y-8 after:border-l-8 after:border-y-transparent after:border-l-primary-600 after:content-['']"
+                  : "bg-primary-50 text-gray-800 after:absolute after:left-[-7px] after:top-3 after:border-y-8 after:border-r-8 after:border-y-transparent after:border-r-primary-50 after:content-['']"
               }`}
             >
               {isUser ? (
@@ -116,7 +116,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
             {!isUser && !message.isStreaming && hovered && (
               <button
                 onClick={handleCopy}
-                className="absolute top-2 right-2 p-1 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
+                className="absolute right-2 top-2 rounded-md bg-white/70 p-1 text-gray-500 transition-colors hover:bg-white hover:text-gray-900"
                 title="Copy response"
               >
                 {copied ? (
@@ -148,8 +148,8 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
       </div>
 
       {isUser && (
-        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <User className="w-4 h-4 text-gray-600" />
+        <div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary-50">
+          <User className="h-4 w-4 text-primary-600" />
         </div>
       )}
     </div>

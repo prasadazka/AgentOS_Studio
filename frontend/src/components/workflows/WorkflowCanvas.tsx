@@ -3,8 +3,9 @@
 import { useCallback, useRef, useMemo, useEffect, useState } from "react";
 import {
   ReactFlow,
-  Controls,
   MiniMap,
+  Panel,
+  useReactFlow,
   Background,
   BackgroundVariant,
   useNodesState,
@@ -19,6 +20,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
+import { Plus, Minus, Maximize } from "lucide-react";
+import { MAX_NODES } from "./NodePalette";
 import StartNode from "./nodes/StartNode";
 import EndNode from "./nodes/EndNode";
 import AgentNode from "./nodes/AgentNode";
@@ -36,7 +39,6 @@ const NODE_DEFAULTS: Record<WorkflowNodeType, Partial<WorkflowNodeData>> = {
   approval: { type: "approval", label: "Approval", approvalPrompt: "Approval required", approvalTimeout: 300 },
 };
 
-const MAX_NODES = 25;
 
 let idCounter = 0;
 function newId() {
@@ -253,20 +255,36 @@ export default function WorkflowCanvas({
         snapToGrid
         snapGrid={[20, 20]}
       >
-        <Controls showInteractive={false} />
+        {/* Node count — top-left chip, per the design */}
+        <Panel position="top-left">
+          <span className="flex h-8 items-center gap-2 rounded-full bg-white px-3 text-[13px] font-semibold text-gray-900 shadow-card">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                nodes.length >= MAX_NODES ? "bg-danger" : "bg-gray-400"
+              }`}
+            />
+            Node Palette ({nodes.length}/{MAX_NODES})
+          </span>
+        </Panel>
+
+        <Panel position="bottom-left">
+          <ZoomBar />
+        </Panel>
+
         <MiniMap
+          pannable
+          zoomable
           nodeColor={(n) => {
             const colors: Record<string, string> = {
-              start: "#10b981", end: "#ef4444", agent: "#3b82f6",
-              tool: "#a855f7", condition: "#f59e0b", approval: "#14b8a6",
+              start: "#8CDB99", end: "#F59494", agent: "#8089E8",
+              tool: "#7FC9C1", condition: "#F2CE6B", approval: "#F5B265",
             };
-            return colors[n.type || ""] || "#94a3b8";
+            return colors[n.type || ""] || "#A9ABBC";
           }}
-          className="!bg-gray-50 !border-[var(--border-light)]"
+          className="!border-gray-200 !bg-white"
         />
-        {/* Grid lines background like n8n */}
-        <Background variant={BackgroundVariant.Lines} gap={20} size={1} color="#f0f0f0" />
-        <Background id="bg2" variant={BackgroundVariant.Lines} gap={100} size={1} color="#e2e8f0" />
+
+        <Background variant={BackgroundVariant.Dots} gap={18} size={1.4} color="#D4D6E0" />
       </ReactFlow>
 
       {/* Edge right-click context menu */}
@@ -287,6 +305,51 @@ export default function WorkflowCanvas({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Horizontal zoom bar, bottom-left, as in the mockup. */
+function ZoomBar() {
+  const { zoomIn, zoomOut, fitView, getZoom } = useReactFlow();
+  const [pct, setPct] = useState(100);
+
+  // getZoom() is read after each action rather than subscribed to; the bar only
+  // needs to reflect button presses and fit-view.
+  function sync() {
+    setTimeout(() => setPct(Math.round(getZoom() * 100)), 220);
+  }
+
+  return (
+    <div className="flex items-center gap-1 rounded-lg bg-white p-1 shadow-card">
+      <button
+        type="button"
+        onClick={() => { zoomIn(); sync(); }}
+        aria-label="Zoom in"
+        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+      <span className="min-w-[46px] text-center text-[13px] font-semibold text-gray-900">
+        {pct}%
+      </span>
+      <button
+        type="button"
+        onClick={() => { zoomOut(); sync(); }}
+        aria-label="Zoom out"
+        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-gray-200" />
+      <button
+        type="button"
+        onClick={() => { fitView({ padding: 0.2 }); sync(); }}
+        aria-label="Fit to view"
+        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
+      >
+        <Maximize className="h-4 w-4" />
+      </button>
     </div>
   );
 }

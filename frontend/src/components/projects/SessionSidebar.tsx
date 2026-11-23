@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Plus, MessageSquare, Trash2, Pencil, Check, X } from "lucide-react";
+import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
 import type { ChatSession } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -23,30 +23,35 @@ export default function SessionSidebar({
   onClearAll?: () => void;
 }) {
   return (
-    <div className="w-60 border-r border-[var(--border-light)] bg-white flex flex-col h-full">
-      <div className="p-3 border-b border-[var(--border-light)] space-y-2">
-        <button
-          onClick={onCreate}
-          className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          New Chat
-        </button>
+    <div className="flex min-h-0 flex-1 flex-col bg-white px-4 pt-5">
+      <button
+        onClick={onCreate}
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
+      >
+        <Plus className="h-5 w-5" strokeWidth={2.4} />
+        New Chat
+      </button>
+
+      <div className="mt-5 flex items-center justify-between">
+        <h2 className="text-[16px] font-semibold leading-5 text-gray-900">
+          Recent Chat
+        </h2>
         {onClearAll && sessions.length > 0 && (
           <button
             type="button"
             onClick={onClearAll}
-            className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            title="Clear all history"
+            aria-label="Clear all chat history"
+            className="rounded p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-danger"
           >
-            <Trash2 className="w-3 h-3" />
-            Clear All History
+            <Trash2 className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto py-2 px-2">
+      <div className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
         {sessions.length === 0 ? (
-          <p className="text-xs text-gray-400 text-center py-4">
+          <p className="py-4 text-center text-xs text-gray-400">
             No chat sessions yet
           </p>
         ) : (
@@ -129,14 +134,13 @@ function SessionItem({
   return (
     <div
       className={cn(
-        "group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer text-sm mb-0.5 transition-colors",
+        "group mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-[14px] transition-colors",
         isActive
-          ? "bg-primary-50 text-primary-700"
+          ? "bg-primary-50 font-semibold text-gray-900"
           : "text-gray-700 hover:bg-gray-50"
       )}
       onClick={() => onSelect(session.id)}
     >
-      <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" />
       <span className="flex-1 truncate">{session.title}</span>
       <div className="hidden group-hover:flex items-center gap-0.5">
         <button

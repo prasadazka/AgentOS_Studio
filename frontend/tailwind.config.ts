@@ -9,42 +9,48 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Agent OS brand indigo — #1C2FBA is the action colour, #5166ED the mark
         primary: {
-          50: "#E8F0FE",
-          100: "#D2E3FC",
-          200: "#AECBFA",
-          300: "#8AB4F8",
-          400: "#669DF6",
-          500: "#4285F4",
-          600: "#1A73E8",
-          700: "#1967D2",
-          800: "#185ABC",
-          900: "#174EA6",
+          50: "#EEF0FD",
+          100: "#DBDEF4",
+          200: "#BFC6F7",
+          300: "#9292FA",
+          400: "#7480F2",
+          500: "#5166ED",
+          600: "#1C2FBA",
+          700: "#1829A3",
+          800: "#15238A",
+          900: "#2D264B",
         },
         gray: {
-          50: "#F8F9FA",
-          100: "#F1F3F4",
-          200: "#E8EAED",
-          300: "#DADCE0",
-          400: "#BDC1C6",
-          500: "#9AA0A6",
-          600: "#80868B",
-          700: "#5F6368",
-          800: "#3C4043",
-          900: "#202124",
+          50: "#F7F8FB",
+          100: "#F1F2F7",
+          200: "#E4E5EC",
+          300: "#D4D6E0",
+          400: "#A9ABBC",
+          500: "#77788C",
+          600: "#65667C",
+          700: "#55566F",
+          800: "#2B3147",
+          900: "#081426",
         },
-        success: "#34A853",
-        warning: "#FBBC04",
-        danger: "#EA4335",
+        success: "#1BA97B",
+        warning: "#F5A524",
+        danger: "#E5484D",
         background: "var(--bg-primary)",
         foreground: "var(--text-primary)",
       },
       fontFamily: {
-        sans: ['"Google Sans"', '"Inter"', "system-ui", "sans-serif"],
-        mono: ['"Google Sans Mono"', '"Geist Mono"', "monospace"],
+        sans: ["var(--font-jakarta)", '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        display: ["var(--font-museo)", '"MuseoModerno"', "system-ui", "sans-serif"],
+        mono: ['"Geist Mono"', "ui-monospace", "monospace"],
       },
       borderRadius: {
         DEFAULT: "8px",
+      },
+      backgroundImage: {
+        "brand-gradient":
+          "linear-gradient(90deg, #2D264B 0%, #1C2FBA 50%, #9292FA 100%)",
       },
       keyframes: {
         "fade-in-down": {
@@ -56,11 +62,11 @@ const config: Config = {
         "fade-in-down": "fade-in-down 0.15s ease-out",
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15)",
+        card: "0 1px 2px 0 rgba(8,20,38,0.06), 0 1px 3px 1px rgba(8,20,38,0.05)",
         "card-hover":
-          "0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15)",
+          "0 1px 3px 0 rgba(8,20,38,0.08), 0 6px 16px -4px rgba(28,47,186,0.12)",
         elevated:
-          "0 4px 8px 3px rgba(60,64,67,0.15), 0 1px 3px rgba(60,64,67,0.3)",
+          "0 8px 24px -6px rgba(8,20,38,0.14), 0 2px 6px rgba(8,20,38,0.06)",
       },
     },
   },

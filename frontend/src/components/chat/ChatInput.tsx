@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 
 export default function ChatInput({
   onSend,
@@ -32,8 +32,8 @@ export default function ChatInput({
   }
 
   return (
-    <div className="border-t border-[var(--border-light)] bg-white p-4">
-      <div className="flex items-end gap-3 max-w-3xl mx-auto">
+    <div className="shrink-0 bg-white px-8 pb-7 pt-3">
+      <div className="flex items-end gap-3">
         <textarea
           ref={inputRef}
           value={value}
@@ -42,20 +42,21 @@ export default function ChatInput({
           placeholder="Type a message..."
           disabled={disabled}
           rows={1}
-          className="flex-1 px-4 py-2.5 text-sm border border-[var(--border)] rounded-xl focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 resize-none disabled:opacity-50 min-h-[42px] max-h-32"
-          style={{ height: "42px" }}
+          className="max-h-32 min-h-[52px] flex-1 resize-none rounded-xl border border-gray-200 px-5 py-3.5 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 disabled:opacity-50"
+          style={{ height: "52px" }}
           onInput={(e) => {
             const el = e.target as HTMLTextAreaElement;
-            el.style.height = "42px";
+            el.style.height = "52px";
             el.style.height = Math.min(el.scrollHeight, 128) + "px";
           }}
         />
         <button
           onClick={handleSubmit}
           disabled={disabled || !value.trim()}
-          className="p-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          aria-label="Send message"
+          className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Send className="w-4 h-4" />
+          <SendHorizontal className="h-5 w-5" strokeWidth={1.8} />
         </button>
       </div>
     </div>

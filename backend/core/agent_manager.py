@@ -2,6 +2,7 @@
 
 import os
 import yaml
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,14 @@ def _get_defaults_dir() -> Path:
     return DEFAULT_AGENTS_DIR
 
 
+def _mtime_iso(path: Path) -> str | None:
+    """Config files are the source of truth, so their mtime is the agent's last-updated time."""
+    try:
+        return datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).isoformat()
+    except OSError:
+        return None
+
+
 def list_agents() -> list[dict[str, Any]]:
     """List all agents (defaults + user-created)."""
     agents = []
@@ -40,6 +49,7 @@ def list_agents() -> list[dict[str, Any]]:
                     "tools": config.get("tools", []),
                     "system_prompt": config.get("system_prompt", ""),
                     "is_default": True,
+                    "updated_at": _mtime_iso(f),
                 })
         except Exception:
             continue
@@ -57,6 +67,7 @@ def list_agents() -> list[dict[str, Any]]:
                         "tools": config.get("tools", []),
                         "system_prompt": config.get("system_prompt", ""),
                         "is_default": False,
+                        "updated_at": _mtime_iso(f),
                     })
             except Exception:
                 continue
@@ -72,6 +83,7 @@ def get_agent(name: str) -> dict[str, Any] | None:
         config = yaml.safe_load(user_file.read_text(encoding="utf-8"))
         if config:
             config["is_default"] = False
+            config["updated_at"] = _mtime_iso(user_file)
             return config
 
     # Check defaults
@@ -81,6 +93,7 @@ def get_agent(name: str) -> dict[str, Any] | None:
             config = yaml.safe_load(f.read_text(encoding="utf-8"))
             if config and config.get("name", "").lower() == name.lower():
                 config["is_default"] = True
+                config["updated_at"] = _mtime_iso(f)
                 return config
         except Exception:
             continue

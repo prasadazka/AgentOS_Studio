@@ -7,6 +7,8 @@ export interface Agent {
   is_default: boolean;
   max_iterations?: number;
   enable_memory?: boolean;
+  /** ISO timestamp from the config file's mtime. */
+  updated_at?: string | null;
 }
 
 export interface ToolParameter {
