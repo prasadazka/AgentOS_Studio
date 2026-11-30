@@ -1,7 +1,7 @@
 "use client";
 
 import { cloneElement, forwardRef, useId } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Search } from "lucide-react";
 import s from "./ui.module.css";
 
 /**
@@ -61,12 +61,16 @@ export function Field({
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   mono?: boolean;
+  /** An icon inside the left edge, such as a search glass. */
+  start?: React.ReactNode;
   /** A control inside the right edge, such as a show-password button. */
   end?: React.ReactNode;
+  /** Class for the wrapper when `start` or `end` is used. */
+  wrapClassName?: string;
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { mono, end, className, ...props },
+  { mono, start, end, className, wrapClassName, ...props },
   ref
 ) {
   const input = (
@@ -76,14 +80,32 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {...props}
     />
   );
-  if (!end) return input;
+  if (!end && !start) return input;
   return (
-    <div className={s.inputWrap}>
+    <div className={`${s.inputWrap} ${start ? s.hasStart : ""} ${wrapClassName ?? ""}`}>
+      {start && <span className={s.inputStart}>{start}</span>}
       {input}
-      <div className={s.inputEnd}>{end}</div>
+      {end && <div className={s.inputEnd}>{end}</div>}
     </div>
   );
 });
+
+/** A search box: a labelled input with a glass icon. */
+export function SearchInput({
+  label,
+  className,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & { label: string }) {
+  return (
+    <Input
+      type="search"
+      aria-label={label}
+      start={<Search strokeWidth={1.5} aria-hidden="true" />}
+      wrapClassName={className}
+      {...props}
+    />
+  );
+}
 
 export const Textarea = forwardRef<
   HTMLTextAreaElement,

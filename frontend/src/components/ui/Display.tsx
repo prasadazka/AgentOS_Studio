@@ -1,3 +1,4 @@
+import { AlertCircle } from "lucide-react";
 import s from "./ui.module.css";
 
 /* ---------------- status pill ---------------- */
@@ -163,22 +164,76 @@ export function Skeleton({
 
 /* ---------------- table ---------------- */
 
-/** A table in a scrollable frame. `label` names it for screen readers. */
+/**
+ * A table in a scrollable frame. `label` names it for screen readers.
+ * `stack` turns each row into a stacked block on phones (give cells a
+ * `data-label`), so a list never scrolls sideways.
+ */
 export function Table({
   label,
   children,
   className,
+  stack,
 }: {
   label: string;
   children: React.ReactNode;
   className?: string;
+  stack?: boolean;
 }) {
   return (
     <div className={`${s.tableWrap} ${className ?? ""}`} role="region" aria-label={label} tabIndex={0}>
-      <table className={s.table}>{children}</table>
+      <table className={`${s.table} ${stack ? s.stack : ""}`}>{children}</table>
     </div>
   );
 }
+
+/** The page's content column, with the app's gutters. */
+export function PageBody({
+  children,
+  wide,
+  className,
+}: {
+  children: React.ReactNode;
+  wide?: boolean;
+  className?: string;
+}) {
+  return <div className={`${s.pageBody} ${wide ? s.pageWide : ""} ${className ?? ""}`}>{children}</div>;
+}
+
+const DEFAULT_ERROR = "The server didn\u2019t answer. Check that it\u2019s running, then try again.";
+
+/** When something failed to load: what happened, and a way to try again. */
+export function ErrorState({
+  title,
+  children,
+  action,
+  className,
+}: {
+  title: string;
+  children?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`${s.empty} ${s.errorState} ${className ?? ""}`} role="alert">
+      <p className={s.emptyTitle}>
+        <AlertCircle strokeWidth={1.5} aria-hidden="true" />
+        {title}
+      </p>
+      <p className={s.emptyText}>{children ?? DEFAULT_ERROR}</p>
+      {action}
+    </div>
+  );
+}
+
+/** Class names for table cell content: a row link, a muted second line, an actions group. */
+export const cellClass = {
+  link: s.rowLink,
+  sub: s.cellSub,
+  actions: s.cellActions,
+  full: s.cellFull,
+  tight: s.tight,
+};
 
 export function Th({
   children,

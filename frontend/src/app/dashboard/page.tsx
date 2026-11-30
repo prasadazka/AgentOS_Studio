@@ -2,19 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  LayoutGrid,
-  Briefcase,
-  Share2,
-  Wrench,
-  Table,
-  Bot,
-  Plus,
-} from "lucide-react";
+import { Bot, FolderOpen, LayoutList, MessageSquare, Plus, Wrench } from "lucide-react";
 import StatCard from "@/components/dashboard/StatCard";
 import WorkflowActivityChart, {
   type ActivityPoint,
 } from "@/components/dashboard/WorkflowActivityChart";
+import Button from "@/components/ui/Button";
+import { Card, EmptyState, ErrorState, PageBody, PageHeader, Skeleton } from "@/components/ui/Display";
 import { api } from "@/lib/api";
 import type { Agent, Project, Stats, Workflow, WorkflowRun } from "@/types";
 
@@ -68,6 +62,7 @@ export default function Dashboard() {
   const [projectsThisWeek, setProjectsThisWeek] = useState<number | null>(null);
   const [activity, setActivity] = useState<ActivityPoint[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,7 +99,10 @@ export default function Dashboard() {
         setActivity(bucketRunsByDay(runLists.flat()));
       } catch (e) {
         console.error("Failed to load dashboard:", e);
-        if (!cancelled) setActivity(bucketRunsByDay([]));
+        if (!cancelled) {
+          setActivity(bucketRunsByDay([]));
+          setFailed(true);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -122,142 +120,148 @@ export default function Dashboard() {
       : null;
 
   return (
-    <div className="min-h-full bg-white px-8 py-8">
-      {/* Page header */}
-      <div className="mb-14 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-4 text-[40px] font-semibold leading-[50px] text-gray-900">
-          <LayoutGrid className="h-8 w-8" strokeWidth={2} />
-          Dashboard
-        </h1>
+    <PageBody>
+      <PageHeader
+        title="Dashboard"
+        description="What this workspace holds, and how often its workflows ran this week."
+        actions={
+          <>
+            <Button variant="secondary" href="/agents/new" icon={<Plus strokeWidth={1.5} />}>
+              Create agent
+            </Button>
+            <Button href="/projects/new" icon={<Plus strokeWidth={1.5} />}>
+              New project
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-4">
-          <Link
-            href="/agents/new"
-            className="flex h-12 items-center justify-center rounded-lg bg-primary-50 px-6 text-[15px] font-semibold text-gray-900 transition-colors hover:bg-primary-100"
-          >
-            Create Agent
-          </Link>
-          <Link
-            href="/projects/new"
-            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
-          >
-            <Plus className="h-5 w-5" strokeWidth={2.4} />
-            New Project
-          </Link>
-        </div>
-      </div>
+      {failed && (
+        <ErrorState
+          title="The dashboard couldn’t load"
+          className="mb-4"
+          action={
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Try again
+            </Button>
+          }
+        />
+      )}
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Projects"
           value={stats?.total_projects ?? null}
           delta={projectsThisWeek ? `+${projectsThisWeek} this week` : undefined}
           caption="Workspaces with their own files and chat history."
-          icon={<Briefcase className="h-8 w-8" strokeWidth={1.8} />}
+          icon={<FolderOpen strokeWidth={1.5} />}
           loading={loading}
         />
         <StatCard
           label="Agents"
           value={stats?.total_agents ?? null}
-          delta={stats ? `${stats.default_agents} default` : undefined}
-          caption="Reusable configs — model, tools and system prompt."
-          icon={<Share2 className="h-8 w-8" strokeWidth={1.8} />}
+          delta={stats ? `${stats.default_agents} built in` : undefined}
+          caption="Reusable set-ups: a model, instructions and tools."
+          icon={<Bot strokeWidth={1.5} />}
           loading={loading}
         />
         <StatCard
           label="Tools"
           value={stats?.total_tools ?? null}
-          delta={stats ? `${stats.total_categories} categories` : undefined}
-          caption="Registered capabilities your agents can call."
-          icon={<Wrench className="h-8 w-8" strokeWidth={1.8} />}
+          delta={stats ? `in ${stats.total_categories} categories` : undefined}
+          caption="Capabilities your agents can be allowed to use."
+          icon={<Wrench strokeWidth={1.5} />}
           loading={loading}
         />
         <StatCard
           label="Categories"
           value={stats?.total_categories ?? null}
-          delta={toolsPerCategory ? `${toolsPerCategory} avg tools` : undefined}
-          caption="How the tool registry is organised."
-          icon={<Table className="h-8 w-8" strokeWidth={1.8} />}
+          delta={toolsPerCategory ? `about ${toolsPerCategory} tools each` : undefined}
+          caption="How the tool library is organized."
+          icon={<LayoutList strokeWidth={1.5} />}
           loading={loading}
         />
       </div>
 
-      {/* Activity + agents */}
-      <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,980fr)_minmax(0,844fr)]">
-        <section className="rounded-xl border border-[#EEF2F6] bg-white px-6 py-5 shadow-card">
-          <div className="mb-4">
-            <h2 className="text-[18px] font-semibold leading-6 text-gray-900">
-              Daily workflow activity
-            </h2>
-            <p className="mt-1 text-sm leading-5 text-gray-500">
-              Workflow runs across the last seven days.
-            </p>
-          </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card title="Workflow runs" description="Runs started in the last seven days.">
           <WorkflowActivityChart data={activity} loading={loading} />
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-[#EEF2F6] bg-white px-6 py-5 shadow-card">
-          <div className="mb-4">
-            <h2 className="text-[18px] font-semibold leading-6 text-gray-900">
-              Agents
-            </h2>
-            <p className="mt-1 text-sm leading-5 text-gray-500">
-              Open a workspace chat with any assistant.
-            </p>
-          </div>
-
+        <Card
+          title="Agents"
+          description="Open a chat with any agent."
+          actions={
+            <Button variant="ghost" size="sm" href="/agents">
+              View all
+            </Button>
+          }
+          bodyClassName="!pt-2 !pb-2"
+        >
           {loading ? (
-            <ul className="flex flex-col">
+            <ul className="flex flex-col" aria-label="Loading agents">
               {[0, 1, 2, 3].map((i) => (
-                <li key={i} className="h-16 animate-pulse">
-                  <div className="mt-3 h-10 rounded-lg bg-gray-100" />
+                <li key={i} className="flex h-16 items-center gap-3 border-b border-rule last:border-b-0">
+                  <Skeleton width={32} height={32} radius={8} />
+                  <span className="flex flex-1 flex-col gap-2">
+                    <Skeleton width="40%" height={12} />
+                    <Skeleton width="75%" height={10} />
+                  </span>
                 </li>
               ))}
             </ul>
           ) : agents.length === 0 ? (
-            <p className="py-8 text-sm text-gray-500">
-              No agents yet.{" "}
-              <Link href="/agents/new" className="font-semibold text-primary-600">
-                Create one
-              </Link>
-              .
-            </p>
+            <EmptyState
+              className="my-2"
+              action={
+                <Button href="/agents/new" icon={<Plus strokeWidth={1.5} />}>
+                  Create agent
+                </Button>
+              }
+            >
+              An agent is a model with instructions and the tools it may use.
+            </EmptyState>
           ) : (
             <ul className="flex flex-col">
               {agents.map((agent) => (
                 <li
                   key={agent.name}
-                  className="flex h-16 items-center gap-4"
+                  className="flex min-h-16 items-center gap-3 border-b border-rule py-3 last:border-b-0"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-                    <Bot className="h-5 w-5" strokeWidth={1.8} />
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--step-agent)] text-ink-2"
+                    aria-hidden="true"
+                  >
+                    <Bot className="h-4 w-4" strokeWidth={1.5} />
                   </span>
 
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/agents/${agent.name}`}
-                      className="block truncate text-[15px] font-semibold leading-5 text-gray-900 hover:text-primary-600"
+                      className="block truncate text-[14px] font-medium leading-5 text-ink hover:underline hover:underline-offset-[3px]"
                     >
                       {agent.name}
                     </Link>
-                    <p className="truncate text-[13px] leading-5 text-gray-500">
+                    <p className="truncate text-[13px] leading-[18px] text-mute">
                       {describeAgent(agent)}
                     </p>
                   </div>
 
-                  <Link
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     href={`/agents/${agent.name}/chat`}
-                    className="flex h-8 shrink-0 items-center justify-center rounded-lg bg-primary-600 px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-700"
+                    icon={<MessageSquare strokeWidth={1.5} />}
+                    aria-label={`Chat with ${agent.name}`}
                   >
                     Chat
-                  </Link>
+                  </Button>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Card>
       </div>
-    </div>
+    </PageBody>
   );
 }

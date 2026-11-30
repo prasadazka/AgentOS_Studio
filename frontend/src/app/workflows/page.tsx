@@ -2,16 +2,57 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Search, SquareActivity } from "lucide-react";
-import WorkflowCard from "@/components/workflows/WorkflowCard";
+import { Plus, Trash2 } from "lucide-react";
+import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import {
+  Badge,
+  EmptyState,
+  ErrorState,
+  PageBody,
+  PageHeader,
+  Skeleton,
+  StatusPill,
+  Table,
+  Td,
+  Th,
+  cellClass,
+} from "@/components/ui/Display";
+import { SearchInput } from "@/components/ui/Field";
+import { useToast } from "@/components/ui/Toast";
+import Tooltip from "@/components/ui/Tooltip";
 import { api } from "@/lib/api";
 import type { Workflow } from "@/types";
 
+function formatDate(iso?: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** A workflow's state: run states get a status pill, the rest a plain badge. */
+function WorkflowStatus({ status }: { status: string }) {
+  switch (status) {
+    case "running":
+      return <StatusPill status="running" />;
+    case "completed":
+      return <StatusPill status="done">Completed</StatusPill>;
+    case "error":
+      return <StatusPill status="rejected">Failed</StatusPill>;
+    case "ready":
+      return <Badge tone="outline">Ready</Badge>;
+    default:
+      return <Badge>Draft</Badge>;
+  }
+}
+
 export default function WorkflowsPage() {
+  const toast = useToast();
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Workflow | null>(null);
 
   useEffect(() => {
@@ -19,11 +60,13 @@ export default function WorkflowsPage() {
   }, []);
 
   async function loadWorkflows() {
+    setFailed(false);
     try {
       const data = await api<{ workflows: Workflow[] }>("/api/workflows");
       setWorkflows(data.workflows);
     } catch (e) {
       console.error("Failed to load workflows:", e);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -39,8 +82,13 @@ export default function WorkflowsPage() {
     try {
       await api(`/api/workflows/${deleteTarget.id}`, { method: "DELETE" });
       setWorkflows((prev) => prev.filter((w) => w.id !== deleteTarget.id));
+      toast({ title: `${deleteTarget.name} deleted` });
     } catch (e) {
-      alert(`Failed to delete: ${e}`);
+      toast({
+        title: `${deleteTarget.name} couldn’t be deleted`,
+        description: e instanceof Error ? e.message : String(e),
+        tone: "error",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -51,99 +99,130 @@ export default function WorkflowsPage() {
   );
 
   return (
-    <div className="min-h-full bg-white px-[30px] py-8">
-      {/* Page header */}
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-4 text-[40px] font-semibold leading-[50px] text-gray-900">
-          <SquareActivity className="h-10 w-10" strokeWidth={1.8} />
-          Workflows
-        </h1>
-
-        <div className="flex items-center gap-4">
-          {/* Not in the mockup, but kept so the list stays filterable. */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search workflows..."
+    <PageBody>
+      <PageHeader
+        title="Workflows"
+        description="The steps a run follows: agents, tools, conditions, and the approvals a person makes."
+        actions={
+          <>
+            <SearchInput
+              label="Search workflows"
+              placeholder="Search workflows"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-12 w-72 rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+              className="w-full sm:w-64"
             />
-          </div>
-          <Link
-            href="/workflows/new"
-            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
-          >
-            <Plus className="h-5 w-5" strokeWidth={2.4} />
-            New Workflow
-          </Link>
-        </div>
-      </div>
+            <Button href="/workflows/new" icon={<Plus strokeWidth={1.5} />}>
+              New workflow
+            </Button>
+          </>
+        }
+      />
 
-        {/* Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 2xl:grid-cols-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-[294px] animate-pulse rounded-xl border border-[#EEF2F6] bg-white" />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-16">
-            {search ? (
-              <p className="text-gray-500 text-sm">No workflows match your search.</p>
+      {failed ? (
+        <ErrorState
+          title="Workflows couldn’t load"
+          action={
+            <Button variant="secondary" onClick={() => { setLoading(true); loadWorkflows(); }}>
+              Try again
+            </Button>
+          }
+        />
+      ) : !loading && workflows.length === 0 ? (
+        <EmptyState
+          title="No workflows yet"
+          action={
+            <Button href="/workflows/new" icon={<Plus strokeWidth={1.5} />}>
+              New workflow
+            </Button>
+          }
+        >
+          Lay out the steps once, on a canvas. Agents do the work, and the run stops for a person at each approval step.
+        </EmptyState>
+      ) : (
+        <Table label="Workflows" stack>
+          <thead>
+            <tr>
+              <Th>Workflow</Th>
+              <Th numeric>Steps</Th>
+              <Th>Status</Th>
+              <Th>Updated</Th>
+              <Th>
+                <span className="sr-only">Actions</span>
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              [0, 1, 2].map((i) => (
+                <tr key={i}>
+                  <Td className={cellClass.full}>
+                    <Skeleton width={180} height={12} />
+                    <Skeleton width="55%" height={10} className="mt-2" />
+                  </Td>
+                  <Td numeric><Skeleton width={20} className="ml-auto" /></Td>
+                  <Td><Skeleton width={60} height={20} /></Td>
+                  <Td><Skeleton width={90} /></Td>
+                  <Td />
+                </tr>
+              ))
+            ) : filtered.length === 0 ? (
+              <tr>
+                <Td colSpan={5} className={`${cellClass.full} !py-10 text-center text-ink-2`}>
+                  No workflows match “{search}”.
+                </Td>
+              </tr>
             ) : (
-              <div className="max-w-md mx-auto">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary-50 flex items-center justify-center">
-                  <svg className="w-8 h-8 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-                  </svg>
-                </div>
-                <h3 className="text-base font-semibold text-gray-800 mb-1">Build your first workflow</h3>
-                <p className="text-sm text-gray-500 mb-4">
-                  Connect agents and tools visually to automate tasks. Drag nodes, draw connections, and add human approval steps.
-                </p>
-                <div className="grid grid-cols-3 gap-3 mb-6 text-left">
-                  <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
-                    <div className="text-[10px] font-semibold text-blue-600 mb-1">AGENTS</div>
-                    <div className="text-[11px] text-blue-800">Run AI agents on your data</div>
-                  </div>
-                  <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
-                    <div className="text-[10px] font-semibold text-purple-600 mb-1">TOOLS</div>
-                    <div className="text-[11px] text-purple-800">Execute tools like SQL, CSV, search</div>
-                  </div>
-                  <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
-                    <div className="text-[10px] font-semibold text-teal-600 mb-1">APPROVAL</div>
-                    <div className="text-[11px] text-teal-800">Add human review checkpoints</div>
-                  </div>
-                </div>
-                <Link
-                  href="/workflows/new"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  Create Your First Workflow
-                </Link>
-              </div>
+              filtered.map((wf) => (
+                <tr key={wf.id}>
+                  <Td className={`${cellClass.full} ${cellClass.tight}`}>
+                    <Link href={`/workflows/${wf.id}`} className={cellClass.link}>
+                      {wf.name}
+                    </Link>
+                    <span className={cellClass.sub}>{wf.description || "No description."}</span>
+                  </Td>
+                  <Td numeric data-label="Steps">
+                    {wf.graph_json?.nodes?.length || 0}
+                  </Td>
+                  <Td data-label="Status">
+                    <WorkflowStatus status={wf.status} />
+                  </Td>
+                  <Td mono muted data-label="Updated">
+                    {formatDate(wf.updated_at)}
+                  </Td>
+                  <Td>
+                    <div className={cellClass.actions}>
+                      <Button variant="secondary" size="sm" href={`/workflows/${wf.id}`} aria-label={`Open ${wf.name}`}>
+                        Open
+                      </Button>
+                      <Tooltip content="Delete workflow">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconOnly
+                          aria-label={`Delete ${wf.name}`}
+                          icon={<Trash2 strokeWidth={1.5} />}
+                          onClick={() => handleDelete(wf.id)}
+                        />
+                      </Tooltip>
+                    </div>
+                  </Td>
+                </tr>
+              ))
             )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 2xl:grid-cols-3">
-            {filtered.map((wf) => (
-              <WorkflowCard key={wf.id} workflow={wf} onDelete={handleDelete} />
-            ))}
-          </div>
-        )}
+          </tbody>
+        </Table>
+      )}
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Delete Workflow"
-        message={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
+        title="Delete this workflow?"
+        message={`${deleteTarget?.name ?? "This workflow"} and its run history will be deleted. This can’t be undone.`}
         confirmLabel="Delete"
         variant="danger"
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </div>
+    </PageBody>
   );
 }

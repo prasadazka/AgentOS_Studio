@@ -2,16 +2,49 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Search, Bot } from "lucide-react";
-import AgentCard from "@/components/agents/AgentCard";
+import { MessageSquare, Plus, Trash2 } from "lucide-react";
+import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import {
+  Badge,
+  EmptyState,
+  ErrorState,
+  PageBody,
+  PageHeader,
+  Skeleton,
+  Table,
+  Td,
+  Th,
+  cellClass,
+} from "@/components/ui/Display";
+import { SearchInput } from "@/components/ui/Field";
+import { useToast } from "@/components/ui/Toast";
+import Tooltip from "@/components/ui/Tooltip";
 import { api } from "@/lib/api";
 import type { Agent } from "@/types";
 
+/** "Nov 26, 2026" */
+function formatDate(iso?: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** First sentence of the instructions, as a one-line description. */
+function describe(agent: Agent): string {
+  const text = (agent.system_prompt ?? "").replace(/\s+/g, " ").trim();
+  if (!text) return "No instructions yet.";
+  const sentence = text.split(/(?<=\.)\s/)[0];
+  return sentence.length > 140 ? sentence.slice(0, 137) + "…" : sentence;
+}
+
 export default function AgentsPage() {
+  const toast = useToast();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   useEffect(() => {
@@ -19,11 +52,13 @@ export default function AgentsPage() {
   }, []);
 
   async function loadAgents() {
+    setFailed(false);
     try {
       const data = await api<{ agents: Agent[] }>("/api/agents");
       setAgents(data.agents);
     } catch (e) {
       console.error("Failed to load agents:", e);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -38,8 +73,13 @@ export default function AgentsPage() {
     try {
       await api(`/api/agents/${deleteTarget}`, { method: "DELETE" });
       setAgents((prev) => prev.filter((a) => a.name !== deleteTarget));
+      toast({ title: `${deleteTarget} deleted` });
     } catch (e) {
-      alert(`Failed to delete: ${e}`);
+      toast({
+        title: `${deleteTarget} couldn’t be deleted`,
+        description: e instanceof Error ? e.message : String(e),
+        tone: "error",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -50,72 +90,150 @@ export default function AgentsPage() {
   );
 
   return (
-    <div className="min-h-full bg-white px-[30px] py-8">
-      {/* Page header */}
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-4 text-[40px] font-semibold leading-[50px] text-gray-900">
-          <Bot className="h-10 w-10" strokeWidth={1.8} />
-          Agents
-        </h1>
-
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search Agents"
+    <PageBody>
+      <PageHeader
+        title="Agents"
+        description="Each agent is a model with its own instructions and the tools it may use."
+        actions={
+          <>
+            <SearchInput
+              label="Search agents"
+              placeholder="Search agents"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-12 w-[220px] rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+              className="w-full sm:w-64"
             />
-          </div>
-          <Link
-            href="/agents/new"
-            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
-          >
-            <Plus className="h-5 w-5" strokeWidth={2.4} />
-            Create Agent
-          </Link>
-        </div>
-      </div>
+            <Button href="/agents/new" icon={<Plus strokeWidth={1.5} />}>
+              Create agent
+            </Button>
+          </>
+        }
+      />
 
-      {/* Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div
-              key={i}
-              className="h-[369px] animate-pulse rounded-lg border border-[#EEF2F6] bg-white"
-            />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="py-12 text-center text-sm text-gray-500">
-          {search ? "No agents match your search." : "No agents yet."}
-        </div>
+      {failed ? (
+        <ErrorState
+          title="Agents couldn’t load"
+          action={
+            <Button variant="secondary" onClick={() => { setLoading(true); loadAgents(); }}>
+              Try again
+            </Button>
+          }
+        />
+      ) : !loading && agents.length === 0 ? (
+        <EmptyState
+          title="No agents yet"
+          action={
+            <Button href="/agents/new" icon={<Plus strokeWidth={1.5} />}>
+              Create agent
+            </Button>
+          }
+        >
+          An agent is a model with instructions and the tools it may use. Workflows and chats run on agents.
+        </EmptyState>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {filtered.map((agent) => (
-            <AgentCard
-              // Names are not unique: a user config can shadow a default of
-              // the same name, so scope the key by origin.
-              key={`${agent.is_default ? "default" : "user"}:${agent.name}`}
-              agent={agent}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
+        <Table label="Agents" stack>
+          <thead>
+            <tr>
+              <Th>Agent</Th>
+              <Th>Model</Th>
+              <Th numeric>Tools</Th>
+              <Th>Kind</Th>
+              <Th>Updated</Th>
+              <Th>
+                <span className="sr-only">Actions</span>
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              [0, 1, 2, 3, 4].map((i) => (
+                <tr key={i}>
+                  <Td className={cellClass.full}>
+                    <Skeleton width={140} height={12} />
+                    <Skeleton width="60%" height={10} className="mt-2" />
+                  </Td>
+                  <Td><Skeleton width={90} /></Td>
+                  <Td numeric><Skeleton width={20} className="ml-auto" /></Td>
+                  <Td><Skeleton width={56} height={20} /></Td>
+                  <Td><Skeleton width={90} /></Td>
+                  <Td />
+                </tr>
+              ))
+            ) : filtered.length === 0 ? (
+              <tr>
+                <Td colSpan={6} className={`${cellClass.full} !py-10 text-center text-ink-2`}>
+                  No agents match “{search}”.
+                </Td>
+              </tr>
+            ) : (
+              filtered.map((agent) => (
+                <tr
+                  // Names are not unique: a user config can shadow a default of
+                  // the same name, so scope the key by origin.
+                  key={`${agent.is_default ? "default" : "user"}:${agent.name}`}
+                >
+                  <Td className={`${cellClass.full} ${cellClass.tight}`}>
+                    <Link href={`/agents/${agent.name}`} className={cellClass.link}>
+                      {agent.name}
+                    </Link>
+                    <span className={cellClass.sub}>{describe(agent)}</span>
+                  </Td>
+                  <Td mono data-label="Model">
+                    {agent.model}
+                  </Td>
+                  <Td numeric data-label="Tools">
+                    {agent.tools.length}
+                  </Td>
+                  <Td data-label="Kind">
+                    <Badge tone={agent.is_default ? "neutral" : "outline"}>
+                      {agent.is_default ? "Built in" : "Custom"}
+                    </Badge>
+                  </Td>
+                  <Td mono muted data-label="Updated">
+                    {formatDate(agent.updated_at)}
+                  </Td>
+                  <Td>
+                    <div className={cellClass.actions}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        href={`/agents/${agent.name}/chat`}
+                        icon={<MessageSquare strokeWidth={1.5} />}
+                        aria-label={`Chat with ${agent.name}`}
+                      >
+                        Chat
+                      </Button>
+                      {/* Built-in agents are protected, so only custom ones can be removed. */}
+                      {!agent.is_default && (
+                        <Tooltip content="Delete agent">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            iconOnly
+                            aria-label={`Delete ${agent.name}`}
+                            icon={<Trash2 strokeWidth={1.5} />}
+                            onClick={() => handleDelete(agent.name)}
+                          />
+                        </Tooltip>
+                      )}
+                    </div>
+                  </Td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
       )}
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Delete Agent"
-        message={`Are you sure you want to delete "${deleteTarget}"? This action cannot be undone.`}
+        title="Delete this agent?"
+        message={`${deleteTarget} will be deleted. This can’t be undone.`}
         confirmLabel="Delete"
         variant="danger"
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </div>
+    </PageBody>
   );
 }
