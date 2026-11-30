@@ -171,13 +171,6 @@ export default function RunDemo() {
     later(() => setPhase("done"), 1750);
   }
 
-  function reject() {
-    if (phase !== "waiting") return;
-    setDecidedAt(clock());
-    focusNext.current = "replay";
-    setPhase("rejected");
-  }
-
   function replay() {
     focusNext.current = "approve";
     start();
@@ -314,16 +307,8 @@ export default function RunDemo() {
                   <li>Schema mapped as a dry run: nothing written yet</li>
                 </ul>
               </div>
+              {/* Approve only until the backend stops a run on reject (reports/engineering/2, approval items). */}
               <div className={r.actions}>
-                <button
-                  type="button"
-                  className={r.reject}
-                  onClick={reject}
-                  disabled={!waiting}
-                  tabIndex={waiting ? 0 : -1}
-                >
-                  Reject
-                </button>
                 <button
                   ref={approveRef}
                   type="button"
