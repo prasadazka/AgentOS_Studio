@@ -20,8 +20,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
-import { Plus, Minus, Maximize } from "lucide-react";
-import { MAX_NODES } from "./NodePalette";
+import { Plus, Minus, Maximize, Trash2 } from "lucide-react";
+import { ADD_NODE_EVENT, MAX_NODES } from "./NodePalette";
 import StartNode from "./nodes/StartNode";
 import EndNode from "./nodes/EndNode";
 import AgentNode from "./nodes/AgentNode";
@@ -55,6 +55,18 @@ interface WorkflowCanvasProps {
   onValidationError?: (message: string) => void;
 }
 
+/** How an edge looks during a run: green once passed, amber dashed into a waiting step. */
+function edgeStyle(
+  source?: RunNodeState,
+  target?: RunNodeState
+): { stroke: string; strokeWidth: number; strokeDasharray?: string } {
+  const targetStatus = target?.status as string | undefined;
+  if (targetStatus === "paused") return { stroke: "var(--wait-line)", strokeWidth: 1.5, strokeDasharray: "5 4" };
+  if (source?.status === "completed" && targetStatus && targetStatus !== "pending")
+    return { stroke: "var(--ok-line)", strokeWidth: 2 };
+  return { stroke: "rgba(14,15,18,0.32)", strokeWidth: 1.5 };
+}
+
 export default function WorkflowCanvas({
   initialNodes,
   initialEdges,
@@ -70,6 +82,7 @@ export default function WorkflowCanvas({
 
   // Right-click context menu for edges
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; edgeId: string } | null>(null);
+  const { screenToFlowPosition } = useReactFlow();
 
   // Sync nodes/edges when parent pushes updates (e.g. from config panel)
   useEffect(() => {
@@ -114,6 +127,16 @@ export default function WorkflowCanvas({
     });
   }, [nodes, nodeStatuses]);
 
+  const styledEdges = useMemo(
+    () =>
+      edges.map((e) => ({
+        ...e,
+        animated: false,
+        style: edgeStyle(nodeStatuses?.[e.source], nodeStatuses?.[e.target]),
+      })),
+    [edges, nodeStatuses]
+  );
+
   const onConnect = useCallback(
     (connection: Connection) => {
       if (readOnly) return;
@@ -149,14 +172,8 @@ export default function WorkflowCanvas({
     e.dataTransfer.dropEffect = "move";
   }, []);
 
-  const onDrop = useCallback(
-    (e: React.DragEvent) => {
-      if (readOnly) return;
-      e.preventDefault();
-
-      const nodeType = e.dataTransfer.getData("application/workflow-node") as WorkflowNodeType;
-      if (!nodeType) return;
-
+  const addNodeAt = useCallback(
+    (nodeType: WorkflowNodeType, position: { x: number; y: number }) => {
       // Validation: enforce 1 Start, 1 End, max nodes
       if (nodeType === "start" && nodes.some((n) => n.data?.type === "start")) {
         onValidationError?.("Only one Start node allowed per workflow");
@@ -171,15 +188,6 @@ export default function WorkflowCanvas({
         return;
       }
 
-      const wrapper = reactFlowWrapper.current;
-      if (!wrapper) return;
-
-      const bounds = wrapper.getBoundingClientRect();
-      const position = {
-        x: e.clientX - bounds.left - 80,
-        y: e.clientY - bounds.top - 20,
-      };
-
       const newNode: Node = {
         id: newId(),
         type: nodeType,
@@ -190,8 +198,43 @@ export default function WorkflowCanvas({
       setNodes((nds) => [...nds, newNode]);
       notifyChange();
     },
-    [setNodes, notifyChange, readOnly, nodes, onValidationError]
+    [setNodes, notifyChange, nodes, onValidationError]
   );
+
+  const onDrop = useCallback(
+    (e: React.DragEvent) => {
+      if (readOnly) return;
+      e.preventDefault();
+
+      const nodeType = e.dataTransfer.getData("application/workflow-node") as WorkflowNodeType;
+      if (!nodeType) return;
+
+      const wrapper = reactFlowWrapper.current;
+      if (!wrapper) return;
+
+      const bounds = wrapper.getBoundingClientRect();
+      addNodeAt(nodeType, {
+        x: e.clientX - bounds.left - 80,
+        y: e.clientY - bounds.top - 20,
+      });
+    },
+    [readOnly, addNodeAt]
+  );
+
+  // The palette's click / Enter: add the step at the centre of the visible canvas.
+  useEffect(() => {
+    function onAdd(ev: Event) {
+      if (readOnly) return;
+      const nodeType = (ev as CustomEvent<WorkflowNodeType>).detail;
+      const wrapper = reactFlowWrapper.current;
+      if (!nodeType || !wrapper) return;
+      const b = wrapper.getBoundingClientRect();
+      const centre = screenToFlowPosition({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+      addNodeAt(nodeType, { x: centre.x - 116, y: centre.y - 32 });
+    }
+    window.addEventListener(ADD_NODE_EVENT, onAdd);
+    return () => window.removeEventListener(ADD_NODE_EVENT, onAdd);
+  }, [readOnly, addNodeAt, screenToFlowPosition]);
 
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: Node) => {
@@ -235,7 +278,7 @@ export default function WorkflowCanvas({
     <div ref={reactFlowWrapper} className="flex-1 h-full relative">
       <ReactFlow
         nodes={styledNodes}
-        edges={edges}
+        edges={styledEdges}
         onNodesChange={handleNodesChange}
         onEdgesChange={handleEdgesChange}
         onConnect={onConnect}
@@ -247,7 +290,7 @@ export default function WorkflowCanvas({
         nodeTypes={nodeTypes}
         fitView
         deleteKeyCode={readOnly ? null : "Backspace"}
-        defaultEdgeOptions={{ animated: true, style: { stroke: "#94a3b8", strokeWidth: 2 } }}
+        defaultEdgeOptions={{ style: { stroke: "rgba(14,15,18,0.32)", strokeWidth: 1.5 } }}
         proOptions={{ hideAttribution: true }}
         nodesDraggable={!readOnly}
         nodesConnectable={!readOnly}
@@ -255,15 +298,14 @@ export default function WorkflowCanvas({
         snapToGrid
         snapGrid={[20, 20]}
       >
-        {/* Node count — top-left chip, per the design */}
+        {/* Step count */}
         <Panel position="top-left">
-          <span className="flex h-8 items-center gap-2 rounded-full bg-white px-3 text-[13px] font-semibold text-gray-900 shadow-card">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                nodes.length >= MAX_NODES ? "bg-danger" : "bg-gray-400"
-              }`}
-            />
-            Node Palette ({nodes.length}/{MAX_NODES})
+          <span
+            className={`flex h-7 items-center rounded-md border border-rule bg-surface px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] tabular ${
+              nodes.length >= MAX_NODES ? "text-[var(--no-ink)]" : "text-ink-2"
+            }`}
+          >
+            {nodes.length} of {MAX_NODES} steps
           </span>
         </Panel>
 
@@ -276,32 +318,36 @@ export default function WorkflowCanvas({
           zoomable
           nodeColor={(n) => {
             const colors: Record<string, string> = {
-              start: "#8CDB99", end: "#F59494", agent: "#8089E8",
-              tool: "#7FC9C1", condition: "#F2CE6B", approval: "#F5B265",
+              start: "#ECE7DA", end: "#ECE7DA", agent: "#E6E3F4",
+              tool: "#E3EEE6", condition: "#ECEAE4", approval: "#FBE7CC",
             };
-            return colors[n.type || ""] || "#A9ABBC";
+            return colors[n.type || ""] || "#ECEAE4";
           }}
-          className="!border-gray-200 !bg-white"
+          nodeStrokeColor="rgba(14,15,18,0.35)"
+          nodeStrokeWidth={2}
+          maskColor="rgba(247,244,232,0.7)"
+          className="!rounded-xl !border !border-rule !bg-surface"
         />
 
-        <Background variant={BackgroundVariant.Dots} gap={18} size={1.4} color="#D4D6E0" />
+        <Background variant={BackgroundVariant.Dots} gap={18} size={1.2} color="rgba(14,15,18,0.16)" bgColor="var(--paper)" />
       </ReactFlow>
 
       {/* Edge right-click context menu */}
       {contextMenu && (
         <div
-          className="fixed z-50 bg-white rounded-lg shadow-lg border border-[var(--border-light)] py-1 min-w-[140px]"
+          role="menu"
+          className="fixed z-50 min-w-[180px] rounded-xl border border-rule bg-surface p-1 shadow-elevated"
           style={{ left: contextMenu.x, top: contextMenu.y }}
         >
           <button
             type="button"
+            role="menuitem"
+            autoFocus
             onClick={handleDeleteEdge}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors"
+            className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] text-[var(--no-ink)] transition-colors hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none"
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-            Delete Connection
+            <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            Delete connection
           </button>
         </div>
       )}
@@ -309,7 +355,10 @@ export default function WorkflowCanvas({
   );
 }
 
-/** Horizontal zoom bar, bottom-left, as in the mockup. */
+const ZOOM_BTN =
+  "flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors duration-[120ms] hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink";
+
+/** Zoom out, the zoom level, zoom in, and fit. */
 function ZoomBar() {
   const { zoomIn, zoomOut, fitView, getZoom } = useReactFlow();
   const [pct, setPct] = useState(100);
@@ -321,34 +370,34 @@ function ZoomBar() {
   }
 
   return (
-    <div className="flex items-center gap-1 rounded-lg bg-white p-1 shadow-card">
-      <button
-        type="button"
-        onClick={() => { zoomIn(); sync(); }}
-        aria-label="Zoom in"
-        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
-      >
-        <Plus className="h-4 w-4" />
-      </button>
-      <span className="min-w-[46px] text-center text-[13px] font-semibold text-gray-900">
-        {pct}%
-      </span>
+    <div className="flex items-center gap-0.5 rounded-lg border border-rule bg-surface p-1">
       <button
         type="button"
         onClick={() => { zoomOut(); sync(); }}
         aria-label="Zoom out"
-        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
+        className={ZOOM_BTN}
       >
-        <Minus className="h-4 w-4" />
+        <Minus className="h-4 w-4" strokeWidth={1.5} />
       </button>
-      <span aria-hidden="true" className="mx-1 h-5 w-px bg-gray-200" />
+      <span className="min-w-[44px] text-center font-mono text-[12px] text-ink-2 tabular" aria-live="polite">
+        {pct}%
+      </span>
+      <button
+        type="button"
+        onClick={() => { zoomIn(); sync(); }}
+        aria-label="Zoom in"
+        className={ZOOM_BTN}
+      >
+        <Plus className="h-4 w-4" strokeWidth={1.5} />
+      </button>
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-rule" />
       <button
         type="button"
         onClick={() => { fitView({ padding: 0.2 }); sync(); }}
         aria-label="Fit to view"
-        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
+        className={ZOOM_BTN}
       >
-        <Maximize className="h-4 w-4" />
+        <Maximize className="h-4 w-4" strokeWidth={1.5} />
       </button>
     </div>
   );

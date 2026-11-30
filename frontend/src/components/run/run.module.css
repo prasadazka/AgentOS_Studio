@@ -229,13 +229,17 @@
 }
 
 /* the whole run in one row, as in the builder */
-@container (min-width: 1000px) {
+@container (min-width: 860px) {
   .canvas {
     padding: 56px 28px 28px;
   }
   .flow {
-    grid-template-columns: repeat(var(--steps, 7), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--steps, 7), minmax(132px, 1fr));
     gap: 22px;
+    /* a long workflow scrolls sideways inside the window; the padding keeps the pills visible */
+    overflow-x: auto;
+    padding: 14px 2px 6px;
+    margin-top: -14px;
   }
   .flow .node {
     flex-direction: column;

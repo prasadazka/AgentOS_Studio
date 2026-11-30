@@ -2,15 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import {
-  ChevronLeft,
-  LayoutGrid,
-  GitBranch,
-  ArrowRight,
-  Loader2,
-  Network,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import Button from "@/components/ui/Button";
+import { EmptyState, PageBody, PageHeader, Skeleton } from "@/components/ui/Display";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { STEP_ICON } from "@/components/run/WorkflowNode";
 import TemplateThumbnail from "@/components/workflows/TemplateThumbnail";
 import { api } from "@/lib/api";
 import type { WorkflowTemplate } from "@/types";
@@ -51,41 +47,32 @@ function TemplateCard({
       type="button"
       onClick={onClick}
       disabled={loading}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-[#EEF2F6] bg-white p-3 text-left transition-shadow hover:shadow-card-hover disabled:cursor-wait"
+      aria-busy={loading || undefined}
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-rule bg-surface p-3 text-left transition-colors duration-[120ms] hover:border-rule-2 hover:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-wait"
     >
-      {loading && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/80">
-          <Loader2 className="h-5 w-5 animate-spin text-primary-600" />
-        </div>
-      )}
+      <TemplateThumbnail className="h-[120px] w-full rounded-lg" />
 
-      <TemplateThumbnail className="h-[150px] w-full rounded-lg" />
+      <span className="mt-4 flex items-center gap-2">
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium leading-5 text-ink">{template.name}</span>
+        {loading ? (
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-ink-2 motion-reduce:animate-none" strokeWidth={1.5} aria-hidden="true" />
+        ) : (
+          <ArrowRight className="h-4 w-4 shrink-0 text-mute transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} aria-hidden="true" />
+        )}
+      </span>
+      <span className="mt-1.5 line-clamp-2 text-[13px] leading-[18px] text-ink-2">{template.description}</span>
 
-      <h3 className="mt-4 truncate text-[18px] font-bold leading-6 text-gray-900">
-        {template.name}
-      </h3>
-      <p className="mt-2 line-clamp-2 text-[14px] leading-5 text-gray-700">
-        {template.description}
-      </p>
-
-      <div className="mt-3 flex items-center gap-3 pb-1">
-        <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-gray-700">
-          <GitBranch className="h-4 w-4 text-gray-500" strokeWidth={1.6} />
-          Nodes: {template.node_count}
+      <span className="mt-3 flex flex-wrap items-center gap-1.5 pb-1">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-mute tabular">
+          {template.node_count} steps
         </span>
-        <span aria-hidden="true" className="h-[15px] w-px bg-gray-200" />
-        <span className="flex min-w-0 flex-wrap gap-1.5">
-          {template.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="flex h-5 items-center gap-1 rounded-full bg-primary-50 px-2 text-[11px] text-gray-700"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-gray-400" />
-              {tag}
-            </span>
-          ))}
-        </span>
-      </div>
+        {template.tags.slice(0, 3).map((tag) => (
+          <span key={tag} className="inline-flex h-5 items-center rounded-md bg-sunken px-1.5 text-[12px] text-ink-2">
+            {tag}
+          </span>
+        ))}
+      </span>
+      {loading && <span className="sr-only">Creating the workflow</span>}
     </button>
   );
 }
@@ -122,7 +109,7 @@ export default function NewWorkflowPage() {
       });
       router.push(`/workflows/${wf.id}`);
     } catch (err) {
-      setError(`Failed to create from template: ${err}`);
+      setError(`The workflow couldn’t be created from this template. ${err instanceof Error ? err.message : err}`);
       setCreatingTemplate(null);
     }
   }
@@ -143,7 +130,7 @@ export default function NewWorkflowPage() {
       });
       router.push(`/workflows/${wf.id}`);
     } catch (err) {
-      setError(`Failed to create: ${err}`);
+      setError(`The workflow couldn’t be created. ${err instanceof Error ? err.message : err}`);
       setCreating(false);
     }
   }
@@ -152,46 +139,42 @@ export default function NewWorkflowPage() {
     ? templates
     : templates.slice(0, PREVIEW_COUNT);
 
-  return (
-    <div className="min-h-full bg-white">
-      {/* Back link */}
-      <div className="flex h-[70px] items-center border-b border-gray-200 px-[30px]">
-        <Link
-          href="/workflows"
-          className="flex items-center gap-2 text-[16px] font-semibold text-gray-900 transition-colors hover:text-primary-600"
-        >
-          <ChevronLeft className="h-5 w-5" strokeWidth={2} />
-          Back to Workflow
-        </Link>
-      </div>
+  const StartIcon = STEP_ICON.start;
+  const EndIcon = STEP_ICON.end;
 
-      <div className="flex flex-col gap-10 px-[30px] py-8 xl:flex-row xl:gap-0">
-        {/* ── Templates ─────────────────────────────── */}
-        <section className="min-w-0 flex-1 xl:pr-10">
-          <h2 className="flex items-center gap-3 text-[24px] font-bold leading-7 text-primary-600">
-            <LayoutGrid className="h-6 w-6" strokeWidth={2} />
-            Start from a Template
+  return (
+    <PageBody>
+      <Button variant="ghost" size="sm" href="/workflows" icon={<ArrowLeft strokeWidth={1.5} />} className="-ml-3 mb-4">
+        Workflows
+      </Button>
+      <PageHeader
+        title="New workflow"
+        description="Start from a template, or lay out your own on an empty canvas."
+      />
+
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+        {/* Templates */}
+        <section aria-labelledby="templates-title" className="min-w-0">
+          <h2 id="templates-title" className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-ink">
+            Start from a template
           </h2>
-          <p className="mt-1.5 text-[14px] leading-5 text-gray-700">
-            Pre-built workflows you can customize in the visual editor
-          </p>
+          <p className="mt-1 text-[14px] leading-5 text-mute">Ready-made workflows you can change in the editor.</p>
 
           {loadingTemplates ? (
-            <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Loading templates">
               {[0, 1].map((i) => (
-                <div
-                  key={i}
-                  className="h-[320px] animate-pulse rounded-xl border border-[#EEF2F6] bg-white"
-                />
+                <div key={i} className="flex flex-col gap-3 rounded-xl border border-rule bg-surface p-3">
+                  <Skeleton height={120} radius={8} />
+                  <Skeleton width="60%" height={14} />
+                  <Skeleton width="85%" height={10} />
+                </div>
               ))}
             </div>
           ) : templates.length === 0 ? (
-            <p className="mt-6 text-sm text-gray-500">
-              No templates available.
-            </p>
+            <EmptyState className="mt-5">No templates are available right now. Start from scratch instead.</EmptyState>
           ) : (
             <>
-              <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {visibleTemplates.map((t) => (
                   <TemplateCard
                     key={t.id}
@@ -203,112 +186,83 @@ export default function NewWorkflowPage() {
               </div>
 
               {templates.length > PREVIEW_COUNT && (
-                <div className="mt-8 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((v) => !v)}
-                    className="flex h-10 items-center justify-center rounded-lg border border-gray-500 px-5 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
-                  >
-                    {showAll ? "Show Less" : "View All"}
-                  </button>
+                <div className="mt-6 flex justify-center">
+                  <Button variant="secondary" onClick={() => setShowAll((v) => !v)}>
+                    {showAll ? "Show fewer" : `Show all ${templates.length}`}
+                  </Button>
                 </div>
               )}
             </>
           )}
         </section>
 
-        {/* ── Create your own ───────────────────────── */}
-        <section className="w-full shrink-0 border-gray-200 xl:w-[665px] xl:border-l xl:pl-10">
-          <h2 className="flex items-center gap-3 text-[24px] font-bold leading-7 text-primary-600">
-            <Network className="h-6 w-6" strokeWidth={2} />
-            Create Own Workflow
+        {/* Start from scratch */}
+        <section aria-labelledby="scratch-title" className="h-fit rounded-xl border border-rule bg-surface p-5">
+          <h2 id="scratch-title" className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-ink">
+            Start from scratch
           </h2>
-          <p className="mt-1.5 text-[14px] leading-5 text-gray-700">
-            Customize your workflow to fit your specific needs.
-          </p>
+          <p className="mt-1 text-[14px] leading-5 text-mute">Name it, then add steps in the editor.</p>
 
-          <form onSubmit={handleCreate} className="mt-7 flex flex-col gap-5">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="workflow-name"
-                className="text-[14px] font-semibold leading-4 text-black"
-              >
-                Workflow Name
-              </label>
-              <input
-                id="workflow-name"
-                type="text"
+          <form onSubmit={handleCreate} className="mt-5 flex flex-col gap-5">
+            <Field label="Name">
+              <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Eg: Pipeline Management or Support Manager"
+                placeholder="e.g. Clean well records"
                 required
-                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
               />
-            </div>
+            </Field>
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="workflow-description"
-                className="text-[14px] font-semibold leading-4 text-black"
-              >
-                Description (optional)
-              </label>
-              <textarea
-                id="workflow-description"
+            <Field label="Description" optional>
+              <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe the purpose and functionality of this workflow."
-                className="h-[157px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[13px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+                placeholder="What this workflow is for."
+                rows={4}
               />
-            </div>
+            </Field>
 
-            {/* Starting graph preview */}
-            <div className="flex flex-col gap-2">
-              <p className="text-[14px] font-semibold leading-4 text-black">
-                YOUR WORKFLOW WILL START WITH:
-              </p>
-              <div className="flex items-center rounded-lg border border-gray-200 px-3 py-3">
-                <span className="flex h-11 w-[91px] shrink-0 items-center justify-center rounded-lg bg-[#8CDB99] text-[12px] leading-[18px] text-[#080D34]">
-                  START
+            <div>
+              <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">It starts with</p>
+              <div className="flex items-center gap-2 rounded-lg bg-paper px-3 py-3" aria-label="A Start step joined to an End step">
+                <span className="flex h-9 items-center gap-2 rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--step-start)]" aria-hidden="true">
+                    <StartIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </span>
+                  Start
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="h-px flex-1 border-t border-dashed border-gray-300"
-                />
-                <span className="flex h-14 w-28 shrink-0 items-center justify-center rounded-lg bg-primary-50 px-2 text-center text-[12px] leading-[18px] text-gray-500">
-                  Drag and Drop the nodes
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-px flex-1 border-t border-dashed border-gray-300"
-                />
-                <span className="flex h-11 w-[91px] shrink-0 items-center justify-center rounded-lg bg-[#F59494] text-[12px] leading-[18px] text-[#080D34]">
-                  END
+                <span aria-hidden="true" className="h-px flex-1 border-t border-dashed border-rule-2" />
+                <span className="text-[12px] text-mute">your steps</span>
+                <span aria-hidden="true" className="h-px flex-1 border-t border-dashed border-rule-2" />
+                <span className="flex h-9 items-center gap-2 rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--step-end)]" aria-hidden="true">
+                    <EndIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </span>
+                  End
                 </span>
               </div>
             </div>
 
             {error && (
-              <p role="alert" className="text-[13px] font-medium text-danger">
+              <p role="alert" className="flex items-start gap-2 text-[13px] leading-[18px] text-[var(--no-ink)]">
+                <AlertCircle className="mt-px h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 {error}
               </p>
             )}
 
-            <button
+            <Button
               type="submit"
+              size="lg"
+              block
               disabled={creating || !name.trim()}
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+              loading={creating}
+              icon={<ArrowRight strokeWidth={1.5} />}
             >
-              {creating ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <ArrowRight className="h-5 w-5" strokeWidth={2.2} />
-              )}
-              {creating ? "Creating..." : "Create and Open Editor"}
-            </button>
+              {creating ? "Creating…" : "Create and open"}
+            </Button>
           </form>
         </section>
       </div>
-    </div>
+    </PageBody>
   );
 }

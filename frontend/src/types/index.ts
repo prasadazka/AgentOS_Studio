@@ -198,7 +198,8 @@ export interface WorkflowRun {
 }
 
 export interface RunNodeState {
-  status: "pending" | "running" | "completed" | "error";
+  /** "paused" is set by the UI for the approval step that is waiting for a person. */
+  status: "pending" | "running" | "paused" | "completed" | "error";
   output?: string;
   error?: string;
   finished_at?: string;

@@ -21,6 +21,7 @@ export default function ApprovalCard({
   onApprove,
   onReject,
   approveRef,
+  children,
   className,
 }: {
   question: string;
@@ -37,6 +38,8 @@ export default function ApprovalCard({
   onApprove?: () => void;
   onReject?: () => void;
   approveRef?: React.Ref<HTMLButtonElement>;
+  /** Extra content under the facts, e.g. what the previous step produced, or a comment box. */
+  children?: React.ReactNode;
   className?: string;
 }) {
   const heading =
@@ -64,6 +67,7 @@ export default function ApprovalCard({
             ))}
           </ul>
         )}
+        {children}
       </div>
       {state === "waiting" && onApprove ? (
         <div className={s.askActions}>

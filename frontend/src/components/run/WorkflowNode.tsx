@@ -52,10 +52,13 @@ export default function WorkflowNode({
   state = "idle",
   badge,
   selected,
+  typeLabel,
   className,
 }: {
   type: StepType;
   name: string;
+  /** Replaces the mono type label, e.g. "Approval · auto". */
+  typeLabel?: string;
   detail?: string;
   state?: StepState;
   /** Pill text, e.g. "4.1s" or "Approved 14:02". Defaults to the state's name. */
@@ -82,7 +85,7 @@ export default function WorkflowNode({
         <Icon strokeWidth={1.5} />
       </span>
       <span className={s.nodeText}>
-        <span className={s.nodeType}>{STEP_LABEL[type]}</span>
+        <span className={s.nodeType}>{typeLabel ?? STEP_LABEL[type]}</span>
         <span className={s.nodeName}>{name}</span>
         {detail && <span className={s.nodeDetail}>{detail}</span>}
       </span>

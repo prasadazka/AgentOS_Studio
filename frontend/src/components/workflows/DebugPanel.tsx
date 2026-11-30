@@ -44,7 +44,7 @@ function JsonBlock({ data, maxHeight = "max-h-60" }: { data: unknown; maxHeight?
         className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 opacity-0 group-hover:opacity-100 transition-opacity z-10"
         title="Copy"
       >
-        {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3 text-gray-400" />}
+        {copied ? <Check className="w-3 h-3 text-[var(--ok)]" /> : <Copy className="w-3 h-3 text-gray-400" />}
       </button>
       <pre className={`text-[11px] font-mono bg-gray-50 border border-gray-200 rounded p-2 overflow-auto ${maxHeight} whitespace-pre-wrap break-words text-gray-700 leading-relaxed`}>
         {text}
@@ -57,9 +57,9 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
   const [expanded, setExpanded] = useState(false);
 
   const phaseColors: Record<string, string> = {
-    compile: "bg-violet-100 text-violet-700",
-    execute: "bg-blue-100 text-blue-700",
-    summary: "bg-emerald-100 text-emerald-700",
+    compile: "bg-sunken text-ink-2",
+    execute: "bg-sunken text-ink-2",
+    summary: "bg-[var(--ok-bg)] text-[var(--ok-ink)]",
   };
 
   const phaseIcons: Record<string, typeof Layers> = {
@@ -80,14 +80,14 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
     : "";
 
   return (
-    <div className={`border rounded-lg overflow-hidden ${isError ? "border-red-200 bg-red-50/30" : "border-gray-200 bg-white"}`}>
+    <div className={`border rounded-lg overflow-hidden ${isError ? "border-[rgba(194,70,61,0.3)] bg-[var(--no-bg)]" : "border-gray-200 bg-white"}`}>
       <button
         type="button"
         onClick={() => hasData && setExpanded(!expanded)}
         className={`w-full flex items-center gap-2 px-3 py-2 text-left ${hasData ? "cursor-pointer hover:bg-gray-50" : "cursor-default"}`}
       >
         {/* Index */}
-        <span className="text-[10px] text-gray-400 w-5 text-right flex-shrink-0">
+        <span className="text-[11px] text-gray-400 w-5 text-right flex-shrink-0">
           {index + 1}
         </span>
 
@@ -99,13 +99,13 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
         )}
 
         {/* Phase badge */}
-        <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${phaseColor} flex-shrink-0 flex items-center gap-1`}>
+        <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${phaseColor} flex-shrink-0 flex items-center gap-1`}>
           <PhaseIcon className="w-2.5 h-2.5" />
           {event.phase}
         </span>
 
         {/* Event name */}
-        <span className={`text-xs font-medium flex-1 ${isError ? "text-red-600" : "text-gray-700"}`}>
+        <span className={`text-xs font-medium flex-1 ${isError ? "text-[var(--no-ink)]" : "text-gray-700"}`}>
           {event.event}
           {event.node_id && (
             <span className="text-gray-400 font-normal ml-1">
@@ -116,8 +116,8 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
 
         {/* Data flow indicator for node I/O */}
         {isNodeIO && (
-          <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${
-            event.event === "node_input" ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+          <span className={`text-[11px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${
+            event.event === "node_input" ? "bg-sunken text-ink-2" : "bg-[var(--ok-bg)] text-[var(--ok-ink)]"
           }`}>
             {event.event === "node_input" ? "IN" : "OUT"}
           </span>
@@ -125,7 +125,7 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
 
         {/* Duration if available */}
         {event.data?.duration_ms != null && (
-          <span className="text-[10px] text-gray-400 flex-shrink-0 flex items-center gap-0.5">
+          <span className="text-[11px] text-gray-400 flex-shrink-0 flex items-center gap-0.5">
             <Clock className="w-2.5 h-2.5" />
             {Number(event.data.duration_ms) >= 1000 ? (Number(event.data.duration_ms) / 1000).toFixed(1) + "s" : Number(event.data.duration_ms).toFixed(0) + "ms"}
           </span>
@@ -133,13 +133,13 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
 
         {/* Timestamp */}
         {timeStr && (
-          <span className="text-[10px] text-gray-300 flex-shrink-0">
+          <span className="text-[11px] text-gray-300 flex-shrink-0">
             {timeStr}
           </span>
         )}
 
         {/* Error icon */}
-        {isError && <AlertCircle className="w-3 h-3 text-red-500 flex-shrink-0" />}
+        {isError && <AlertCircle className="w-3 h-3 text-[var(--no-ink)] flex-shrink-0" />}
       </button>
 
       {/* Expanded data */}
@@ -148,17 +148,17 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
           {/* For node_input / node_output, show structured view */}
           {isNodeIO && event.data?.state ? (
             <div className="space-y-2">
-              <div className="text-[10px] font-semibold text-gray-500 uppercase">State Snapshot</div>
+              <div className="text-[11px] font-medium text-gray-500 uppercase">State Snapshot</div>
               <JsonBlock data={event.data.state} />
               {!!event.data.error && (
                 <div className="mt-1">
-                  <div className="text-[10px] font-semibold text-red-500 uppercase">Error</div>
-                  <div className="text-xs text-red-600 font-mono bg-red-50 rounded p-2">{String(event.data.error)}</div>
+                  <div className="text-[11px] font-medium text-[var(--no-ink)] uppercase">Error</div>
+                  <div className="text-xs text-[var(--no-ink)] font-mono bg-[var(--no-bg)] rounded p-2">{String(event.data.error)}</div>
                 </div>
               )}
               {!!event.data.output_preview && (
                 <div className="mt-1">
-                  <div className="text-[10px] font-semibold text-gray-500 uppercase">Output Preview</div>
+                  <div className="text-[11px] font-medium text-gray-500 uppercase">Output Preview</div>
                   <div className="text-xs text-gray-700 font-mono bg-gray-50 rounded p-2 whitespace-pre-wrap">{String(event.data.output_preview)}</div>
                 </div>
               )}
@@ -206,17 +206,17 @@ function DataFlowView({ events }: { events: DebugEvent[] }) {
           <div key={nid}>
             {/* Node header */}
             <div className={`flex items-center gap-2 px-3 py-1.5 rounded-t-lg border border-b-0 ${
-              hasError ? "bg-red-50 border-red-200" : "bg-gray-50 border-gray-200"
+              hasError ? "bg-[var(--no-bg)] border-[rgba(194,70,61,0.3)]" : "bg-gray-50 border-gray-200"
             }`}>
               {hasError ? (
-                <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+                <AlertCircle className="w-3.5 h-3.5 text-[var(--no-ink)]" />
               ) : (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--ok)]" />
               )}
-              <span className="text-xs font-semibold text-gray-700">{label}</span>
-              <span className="text-[10px] text-gray-400">({nid})</span>
+              <span className="text-xs font-medium text-gray-700">{label}</span>
+              <span className="text-[11px] text-gray-400">({nid})</span>
               {duration != null && (
-                <span className="text-[10px] text-gray-400 ml-auto flex items-center gap-0.5">
+                <span className="text-[11px] text-gray-400 ml-auto flex items-center gap-0.5">
                   <Clock className="w-2.5 h-2.5" />
                   {Number(duration) >= 1000 ? (Number(duration) / 1000).toFixed(1) + "s" : Number(duration).toFixed(0) + "ms"}
                 </span>
@@ -225,20 +225,20 @@ function DataFlowView({ events }: { events: DebugEvent[] }) {
 
             {/* I/O panels */}
             <div className="grid grid-cols-2 gap-0 border border-gray-200 rounded-b-lg overflow-hidden">
-              <div className="p-2 border-r border-gray-200 bg-amber-50/30">
-                <div className="text-[9px] font-bold text-amber-600 uppercase mb-1">Input State</div>
+              <div className="p-2 border-r border-gray-200 bg-sunken">
+                <div className="text-[11px] font-medium text-ink-2 uppercase mb-1">Input State</div>
                 {flow.input?.data?.state ? (
                   <JsonBlock data={flow.input.data.state} maxHeight="max-h-32" />
                 ) : (
-                  <span className="text-[10px] text-gray-400">—</span>
+                  <span className="text-[11px] text-gray-400">—</span>
                 )}
               </div>
-              <div className="p-2 bg-green-50/30">
-                <div className="text-[9px] font-bold text-green-600 uppercase mb-1">Output State</div>
+              <div className="p-2 bg-[var(--ok-bg)]">
+                <div className="text-[11px] font-medium text-[var(--ok)] uppercase mb-1">Output State</div>
                 {flow.output?.data?.state ? (
                   <JsonBlock data={flow.output.data.state} maxHeight="max-h-32" />
                 ) : (
-                  <span className="text-[10px] text-gray-400">—</span>
+                  <span className="text-[11px] text-gray-400">—</span>
                 )}
               </div>
             </div>
@@ -284,23 +284,23 @@ export default function DebugPanel({ events, visible, onClose }: DebugPanelProps
   if (!visible) return null;
 
   return (
-    <div className="absolute top-0 right-0 bottom-0 w-[420px] bg-white border-l border-[var(--border-light)] shadow-lg z-30 flex flex-col">
+    <aside aria-label="Debug log" className="absolute bottom-0 right-0 top-0 z-30 flex w-[min(420px,100%)] flex-col border-l border-rule bg-surface">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-light)] bg-gray-50">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-rule px-4">
         <div className="flex items-center gap-2">
-          <Bug className="w-4 h-4 text-violet-500" />
-          <span className="text-xs font-semibold text-gray-700">Debug Panel</span>
-          <span className="text-[10px] text-gray-400">{events.length} events</span>
+          <Bug className="h-4 w-4 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
+          <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Debug log</h2>
+          <span className="font-mono text-[11px] text-mute tabular">{events.length} events</span>
         </div>
-        <button type="button" onClick={onClose} className="p-1 hover:bg-gray-200 rounded" title="Close debug panel">
-          <X className="w-4 h-4 text-gray-500" />
+        <button type="button" onClick={onClose} aria-label="Close the debug log" title="Close the debug log" className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
 
       {/* Summary bar */}
       {summaryEvent && (
-        <div className="px-4 py-2 border-b border-[var(--border-light)] bg-emerald-50/50 flex items-center gap-4 text-[10px]">
-          <span className="text-emerald-700 font-semibold">
+        <div className="flex items-center gap-4 border-b border-rule bg-paper-2 px-4 py-2 font-mono text-[11px] tabular">
+          <span className="font-medium text-ink">
             Total: {(Number(summaryEvent.data?.total_duration_ms || 0) / 1000).toFixed(1)}s
           </span>
           <span className="text-gray-500">
@@ -315,12 +315,13 @@ export default function DebugPanel({ events, visible, onClose }: DebugPanelProps
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-[var(--border-light)]">
+      <div className="flex border-b border-rule">
         <button
           type="button"
           onClick={() => setTab("timeline")}
-          className={`flex-1 text-xs py-2 font-medium border-b-2 transition-colors ${
-            tab === "timeline" ? "border-violet-500 text-violet-600" : "border-transparent text-gray-400 hover:text-gray-600"
+          aria-pressed={tab === "timeline"}
+          className={`flex-1 border-b-2 py-2.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+            tab === "timeline" ? "border-ink font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink"
           }`}
         >
           Timeline
@@ -328,26 +329,28 @@ export default function DebugPanel({ events, visible, onClose }: DebugPanelProps
         <button
           type="button"
           onClick={() => setTab("dataflow")}
-          className={`flex-1 text-xs py-2 font-medium border-b-2 transition-colors ${
-            tab === "dataflow" ? "border-violet-500 text-violet-600" : "border-transparent text-gray-400 hover:text-gray-600"
+          aria-pressed={tab === "dataflow"}
+          className={`flex-1 border-b-2 py-2.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+            tab === "dataflow" ? "border-ink font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink"
           }`}
         >
-          Data Flow
+          Data flow
         </button>
       </div>
 
       {/* Phase filter (timeline only) */}
       {tab === "timeline" && (
-        <div className="flex gap-1.5 px-4 py-2 border-b border-[var(--border-light)]">
+        <div className="flex gap-1.5 px-4 py-2 border-b border-rule">
           {(["all", "compile", "execute", "summary"] as PhaseFilter[]).map((phase) => (
             <button
               key={phase}
               type="button"
               onClick={() => setPhaseFilter(phase)}
-              className={`text-[10px] px-2 py-0.5 rounded-full font-medium transition-colors ${
+              aria-pressed={phaseFilter === phase}
+              className={`rounded-md px-2 py-1 font-mono text-[11px] capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                 phaseFilter === phase
-                  ? "bg-violet-100 text-violet-700"
-                  : "text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                  ? "bg-ink text-paper"
+                  : "text-ink-2 hover:bg-sunken hover:text-ink"
               }`}
             >
               {phase === "all" ? `All (${events.length})` : `${phase} (${phaseCounts[phase as keyof typeof phaseCounts] || 0})`}
@@ -360,8 +363,8 @@ export default function DebugPanel({ events, visible, onClose }: DebugPanelProps
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {tab === "timeline" ? (
           filtered.length === 0 ? (
-            <div className="text-xs text-gray-400 py-8 text-center">
-              {events.length === 0 ? "Waiting for debug events..." : "No events match filter."}
+            <div className="py-8 text-center text-[13px] text-ink-2">
+              {events.length === 0 ? "Events appear here as the run goes." : "No events match this filter."}
             </div>
           ) : (
             filtered.map((ev, i) => (
@@ -372,6 +375,6 @@ export default function DebugPanel({ events, visible, onClose }: DebugPanelProps
           <DataFlowView events={events} />
         )}
       </div>
-    </div>
+    </aside>
   );
 }

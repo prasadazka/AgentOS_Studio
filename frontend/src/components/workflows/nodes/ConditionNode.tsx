@@ -1,52 +1,35 @@
 "use client";
 
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { GitBranch } from "lucide-react";
 import type { WorkflowNodeData } from "@/types";
 import NodeShell, { handleClass } from "./NodeShell";
+
+/** Branch labels sit beside their handles, in mono. */
+const BRANCH = "pointer-events-none absolute font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-mute";
 
 export default function ConditionNode({ id, data, selected }: NodeProps & { data: WorkflowNodeData }) {
   return (
     <NodeShell
-      tone="condition"
-      icon={<GitBranch className="h-4 w-4" strokeWidth={2} />}
-      title="Condition"
+      type="condition"
+      name={data.label || "Condition"}
+      detail={data.expression || undefined}
       nodeId={id}
       deleteLabel={data.label || "Condition"}
       status={data._runStatus as string | undefined}
       selected={selected}
       handles={
         <>
-          <Handle type="target" position={Position.Left} className={handleClass("condition")} />
-          <Handle
-            type="source"
-            position={Position.Right}
-            id="true"
-            style={{ top: "40%" }}
-            className="!h-3 !w-3 !border-2 !border-white !bg-[#4BA85C]"
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            id="false"
-            style={{ top: "70%" }}
-            className="!h-3 !w-3 !border-2 !border-white !bg-[#E5484D]"
-          />
-          <div className="absolute right-[-32px] text-[10px] font-semibold text-[#4BA85C]" style={{ top: "33%" }}>
+          <Handle type="target" position={Position.Left} className={handleClass()} />
+          <Handle type="source" position={Position.Right} id="true" style={{ top: "35%" }} className={handleClass()} />
+          <Handle type="source" position={Position.Right} id="false" style={{ top: "72%" }} className={handleClass()} />
+          <span className={`${BRANCH} -right-11`} style={{ top: "calc(35% - 8px)" }}>
             True
-          </div>
-          <div className="absolute right-[-36px] text-[10px] font-semibold text-danger" style={{ top: "63%" }}>
+          </span>
+          <span className={`${BRANCH} -right-12`} style={{ top: "calc(72% - 8px)" }}>
             False
-          </div>
+          </span>
         </>
       }
-    >
-      <span className="text-[13px] font-semibold text-gray-900">
-        {data.label || "Condition"}
-      </span>
-      {data.expression && (
-        <div className="mt-0.5 font-mono text-[11px] text-gray-500">{data.expression}</div>
-      )}
-    </NodeShell>
+    />
   );
 }
