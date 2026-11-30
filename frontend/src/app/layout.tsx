@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, MuseoModerno } from "next/font/google";
 import "./globals.css";
-import TopNav from "@/components/layout/TopNav";
-import AuthGate from "@/components/layout/AuthGate";
+import AppFrame from "@/components/layout/AppFrame";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -38,12 +37,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${jakarta.variable} ${museo.variable} font-sans antialiased`}>
-        <AuthGate>
-          <div className="flex h-screen flex-col overflow-hidden">
-            <TopNav />
-            <main className="flex-1 overflow-auto">{children}</main>
-          </div>
-        </AuthGate>
+        <AppFrame>{children}</AppFrame>
       </body>
     </html>
   );

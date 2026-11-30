@@ -22,7 +22,7 @@ import { clearDemoSession, getDemoSession } from "@/lib/demo-auth";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutGrid },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { href: "/projects", label: "Projects", icon: Target },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: "/workflows", label: "Workflows", icon: Activity },
@@ -51,7 +51,7 @@ function isChromeless(pathname: string): boolean {
 }
 
 function isActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return pathname === href || pathname.startsWith(href + "/");
 }
 
 /**
@@ -112,7 +112,7 @@ export default function TopNav() {
     <header className="flex h-20 shrink-0 items-stretch border-b border-[#E8E8ED] bg-white">
       {/* Logo tile */}
       <Link
-        href="/"
+        href="/dashboard"
         className="flex h-20 w-20 shrink-0 items-center justify-center bg-primary-600 transition-colors hover:bg-primary-700"
         aria-label="Agent OS home"
       >

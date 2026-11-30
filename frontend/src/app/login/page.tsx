@@ -23,7 +23,7 @@ export default function LoginPage() {
   // Replace with the real sign-in call once the auth endpoints land.
   function signIn() {
     setDemoSession(remember);
-    router.replace("/");
+    router.replace("/dashboard");
   }
 
   function handleSubmit(e: React.FormEvent) {
