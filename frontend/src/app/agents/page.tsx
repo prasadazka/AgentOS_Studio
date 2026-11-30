@@ -131,7 +131,7 @@ export default function AgentsPage() {
           An agent is a model with instructions and the tools it may use. Workflows and chats run on agents.
         </EmptyState>
       ) : (
-        <Table label="Agents" stack>
+        <Table label="Agents" stack="tablet">
           <thead>
             <tr>
               <Th>Agent</Th>

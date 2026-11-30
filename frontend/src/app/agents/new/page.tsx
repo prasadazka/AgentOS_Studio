@@ -220,7 +220,7 @@ export default function CreateAgentPage() {
       <div className="flex flex-col gap-5">
         {/* Mode toggle */}
         {step !== "review" && (
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="text-[14px] leading-5 text-mute">
               {step === "manual"
                 ? "Choose the model, the tools it may use, and its instructions."

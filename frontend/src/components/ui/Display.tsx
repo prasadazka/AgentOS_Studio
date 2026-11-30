@@ -178,11 +178,13 @@ export function Table({
   label: string;
   children: React.ReactNode;
   className?: string;
-  stack?: boolean;
+  /** true: stacks on phones. "tablet": stacks below 1024px, for wide tables. */
+  stack?: boolean | "tablet";
 }) {
+  const stackCls = stack === "tablet" ? `${s.stack} ${s.stackLg}` : stack ? s.stack : "";
   return (
     <div className={`${s.tableWrap} ${className ?? ""}`} role="region" aria-label={label} tabIndex={0}>
-      <table className={`${s.table} ${stack ? s.stack : ""}`}>{children}</table>
+      <table className={`${s.table} ${stackCls}`}>{children}</table>
     </div>
   );
 }

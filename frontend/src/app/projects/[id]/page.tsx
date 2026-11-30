@@ -124,18 +124,18 @@ export default function ProjectDetailPage() {
         >
           {agent ? (
             <div className="grid gap-5">
-              <dl className="grid grid-cols-3 gap-2">
+              <dl className="grid divide-y divide-rule rounded-lg bg-sunken px-3">
                 {[
                   { icon: Cpu, label: "Model", value: agent.model },
                   { icon: Thermometer, label: "Temperature", value: String(agent.temperature) },
                   { icon: Repeat, label: "Iterations", value: String(agent.max_iterations ?? 15) },
                 ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="min-w-0 rounded-lg bg-sunken px-3 py-2.5">
+                  <div key={label} className="flex min-h-10 items-center justify-between gap-3">
                     <dt className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-mute">
                       <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                      <span className="truncate">{label}</span>
+                      {label}
                     </dt>
-                    <dd className="mt-1 truncate font-mono text-[13px] text-ink tabular">{value}</dd>
+                    <dd className="min-w-0 truncate font-mono text-[13px] text-ink tabular">{value}</dd>
                   </div>
                 ))}
               </dl>

@@ -301,7 +301,7 @@ export default function WorkflowCanvas({
         {/* Step count */}
         <Panel position="top-left">
           <span
-            className={`flex h-7 items-center rounded-md border border-rule bg-surface px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] tabular ${
+            className={`flex h-7 items-center whitespace-nowrap rounded-md border border-rule bg-surface px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] tabular ${
               nodes.length >= MAX_NODES ? "text-[var(--no-ink)]" : "text-ink-2"
             }`}
           >

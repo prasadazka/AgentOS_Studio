@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { Node } from "@xyflow/react";
 import { STEP_ICON } from "@/components/run/WorkflowNode";
 import { SearchInput } from "@/components/ui/Field";
+import Menu from "@/components/ui/Menu";
+import { Plus } from "lucide-react";
 import type { WorkflowNodeType } from "@/types";
 
 export const MAX_NODES = 25;
@@ -75,9 +77,31 @@ export default function NodePalette({ nodes = [] }: NodePaletteProps) {
   );
 
   return (
+    <>
+    {/* Phones: an "Add step" menu over the canvas */}
+    <div className="absolute right-3 top-3 z-10 md:hidden">
+      <Menu
+        triggerClassName="flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        trigger={
+          <>
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            Add step
+          </>
+        }
+        items={NODE_TYPES.map((n) => {
+          const Icon = STEP_ICON[n.type];
+          return {
+            label: n.label,
+            icon: <Icon strokeWidth={1.5} aria-hidden="true" />,
+            disabled: isDisabled(n.type),
+            onSelect: () => add(n.type),
+          };
+        })}
+      />
+    </div>
     <aside
       aria-label="Steps"
-      className="flex h-full w-[248px] flex-shrink-0 flex-col border-r border-rule bg-surface"
+      className="hidden h-full w-[248px] flex-shrink-0 flex-col border-r border-rule bg-surface md:flex"
     >
       <div className="shrink-0 border-b border-rule p-3">
         <SearchInput
@@ -142,5 +166,6 @@ export default function NodePalette({ nodes = [] }: NodePaletteProps) {
         </p>
       </div>
     </aside>
+    </>
   );
 }

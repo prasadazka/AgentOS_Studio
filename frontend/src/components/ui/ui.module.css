@@ -1166,6 +1166,62 @@ a.card:focus-visible,
   }
 }
 
+/* wider tables stack on tablets too */
+@media (max-width: 1023px) {
+  .stackLg thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .stackLg,
+  .stackLg tbody,
+  .stackLg tr,
+  .stackLg td {
+    display: block;
+    width: 100%;
+  }
+  .stackLg tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .stackLg tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .stackLg td {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    text-align: left !important;
+  }
+  .stackLg td.cellFull {
+    flex-basis: 100%;
+  }
+  .stackLg td[data-label]:not(.cellFull)::before {
+    content: attr(data-label) " ";
+    font: 500 10.5px/16px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .stackLg td:has(.cellActions) {
+    flex-basis: 100%;
+  }
+  .stackLg .cellActions {
+    justify-content: flex-start;
+    margin-top: 6px;
+  }
+  .stackLg .cellSub {
+    white-space: normal;
+  }
+}
+
 /* ======================= touch and reduced motion ======================= */
 @media (pointer: coarse) {
   .btn,
