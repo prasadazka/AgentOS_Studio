@@ -8,9 +8,9 @@ import {
   Sparkles,
   Plus,
   X,
-  Loader2,
 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { MODELS, MODEL_IDS } from "@/lib/models";
 import type { Agent, Tool } from "@/types";
@@ -24,8 +24,8 @@ const MODEL_GROUPS = MODELS.reduce<Record<string, typeof MODELS>>((acc, m) => {
 type Step = "describe" | "review" | "manual";
 
 const FIELD =
-  "h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10";
-const LABEL = "text-[14px] font-semibold leading-4 text-black";
+  "h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const LABEL = "text-[14px] font-medium leading-4 text-ink";
 
 export default function CreateAgentPage() {
   const router = useRouter();
@@ -161,10 +161,10 @@ export default function CreateAgentPage() {
 
   const title =
     step === "describe"
-      ? "Describe Your Agent"
+      ? "Describe the agent"
       : step === "review"
-        ? "Review Generated Agent"
-        : "Create New Agent";
+        ? "Review the drafted agent"
+        : "Create an agent";
 
   return (
     <Modal
@@ -173,66 +173,46 @@ export default function CreateAgentPage() {
       footer={
         <>
           {step === "review" ? (
-            <button
-              type="button"
-              onClick={() => setStep("describe")}
-              className="flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Re-describe
-            </button>
+            <Button variant="secondary" onClick={() => setStep("describe")} icon={<ArrowLeft strokeWidth={1.5} />}>
+              Describe again
+            </Button>
           ) : (
-            <button
-              type="button"
-              onClick={close}
-              className="flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
-            >
-              Close
-            </button>
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
           )}
 
           {step === "describe" && (
-            <button
-              type="button"
+            <Button
               onClick={handleGenerate}
               disabled={generating || !description.trim()}
-              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+              loading={generating}
+              icon={<Sparkles strokeWidth={1.5} />}
             >
-              {generating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Sparkles className="h-4 w-4" />
-              )}
-              {generating ? "Generating..." : "Generate Agent"}
-            </button>
+              {generating ? "Drafting…" : "Draft the agent"}
+            </Button>
           )}
 
           {step === "review" && (
-            <button
-              type="button"
+            <Button
               onClick={handleSaveAndChat}
               disabled={saving || !name.trim()}
-              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+              loading={saving}
+              icon={<ArrowRight strokeWidth={1.5} />}
             >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ArrowRight className="h-4 w-4" />
-              )}
-              {saving ? "Saving..." : "Save & Start Chatting"}
-            </button>
+              {saving ? "Saving…" : "Save and open chat"}
+            </Button>
           )}
 
           {step === "manual" && (
-            <button
-              type="button"
+            <Button
               onClick={handleCreate}
               disabled={saving || !name.trim()}
-              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+              loading={saving}
+              icon={<Plus strokeWidth={1.5} />}
             >
-              <Plus className="h-4 w-4" strokeWidth={2.4} />
-              {saving ? "Creating..." : "Create Agent"}
-            </button>
+              {saving ? "Creating…" : "Create agent"}
+            </Button>
           )}
         </>
       }
@@ -241,10 +221,10 @@ export default function CreateAgentPage() {
         {/* Mode toggle */}
         {step !== "review" && (
           <div className="flex items-center justify-between">
-            <p className="text-[13px] leading-5 text-[#A5A6B5]">
+            <p className="text-[14px] leading-5 text-mute">
               {step === "manual"
-                ? "Configure the agent's model, tools and prompt."
-                : "AI will write the prompt, pick tools, and configure everything."}
+                ? "Choose the model, the tools it may use, and its instructions."
+                : "Describe the job in plain English. A draft of the instructions and tools is made for you to review before saving."}
             </p>
             <button
               type="button"
@@ -252,9 +232,9 @@ export default function CreateAgentPage() {
                 setStep(step === "manual" ? "describe" : "manual");
                 setError(null);
               }}
-              className="shrink-0 text-[13px] font-semibold text-primary-600 hover:text-primary-700"
+              className="shrink-0 rounded-md px-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              {step === "manual" ? "Use AI instead" : "Configure manually"}
+              {step === "manual" ? "Draft from a description" : "Set up by hand"}
             </button>
           </div>
         )}
@@ -271,7 +251,7 @@ export default function CreateAgentPage() {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g., A data analyst agent that can read CSV files, clean data, run SQL queries, and create visualizations..."
               disabled={generating}
-              className="h-[200px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 disabled:opacity-50"
+              className="h-[200px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50"
             />
           </div>
         )}
@@ -281,10 +261,11 @@ export default function CreateAgentPage() {
           <>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="agent-name" className={LABEL}>
-                Agent Name
+                Name
               </label>
               <input
                 id="agent-name"
+                data-autofocus=""
                 type="text"
                 value={name}
                 onChange={(e) => {
@@ -342,7 +323,7 @@ export default function CreateAgentPage() {
             {step === "review" && (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="agent-iterations" className={LABEL}>
-                  Max Iterations: {maxIterations}
+                  Iteration limit: {maxIterations}
                 </label>
                 <input
                   id="agent-iterations"
@@ -404,7 +385,7 @@ export default function CreateAgentPage() {
                       className="rounded accent-primary-600"
                     />
                     <span className="text-gray-900">{tool.name}</span>
-                    <span className="ml-auto rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500">
+                    <span className="ml-auto rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500">
                       {tool.category}
                     </span>
                   </label>
@@ -415,14 +396,14 @@ export default function CreateAgentPage() {
             {/* System Prompt — 688x200 in the export */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="agent-prompt" className={LABEL}>
-                System Prompt
+                Instructions
               </label>
               <textarea
                 id="agent-prompt"
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder="You are a helpful AI assistant..."
-                className="h-[200px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+                className="h-[200px] w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] leading-5 text-gray-900 outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               />
             </div>
           </>

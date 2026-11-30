@@ -62,6 +62,30 @@
   pointer-events: none;
 }
 
+/* keyboard only: shows when focused, over the film */
+.skipIntro {
+  position: fixed;
+  z-index: 61;
+  top: 16px;
+  left: 16px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 12px/16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateY(-200%);
+}
+.skipIntro:focus-visible {
+  transform: none;
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
 /* ---------------- nav (appears once the page is there) ---------------- */
 .nav {
   position: fixed;

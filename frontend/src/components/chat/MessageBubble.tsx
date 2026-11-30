@@ -53,11 +53,11 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
         {!isUser && message.isStreaming && !message.content && (
           <div className="flex items-center gap-1.5 rounded-xl bg-primary-50 px-4 py-2.5 text-sm text-gray-500">
             <span className="flex gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: "0ms" }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: "150ms" }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: "300ms" }} />
             </span>
-            <span className="text-xs">Thinking...</span>
+            <span className="text-xs">Working…</span>
           </div>
         )}
 
@@ -74,7 +74,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
               {isUser ? (
                 <div className="whitespace-pre-wrap">{message.content}</div>
               ) : (
-                <div className="prose prose-sm prose-gray max-w-none prose-headings:text-gray-900 prose-headings:font-semibold prose-h1:text-base prose-h2:text-sm prose-h3:text-sm prose-p:text-gray-700 prose-p:leading-relaxed prose-strong:text-gray-900 prose-strong:font-semibold prose-code:text-primary-700 prose-code:bg-primary-50 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-xs prose-code:before:content-none prose-code:after:content-none prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:rounded-lg prose-pre:text-xs prose-table:text-xs prose-th:bg-gray-50 prose-th:px-3 prose-th:py-1.5 prose-th:text-left prose-th:font-semibold prose-th:text-gray-700 prose-td:px-3 prose-td:py-1.5 prose-td:border-t prose-td:border-gray-100 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-hr:my-3 prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline prose-blockquote:border-primary-300 prose-blockquote:text-gray-600">
+                <div className="prose prose-sm prose-gray max-w-none prose-headings:text-gray-900 prose-headings:font-medium prose-h1:text-base prose-h2:text-sm prose-h3:text-sm prose-p:text-gray-700 prose-p:leading-relaxed prose-strong:text-gray-900 prose-strong:font-medium prose-code:text-primary-700 prose-code:bg-primary-50 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-xs prose-code:before:content-none prose-code:after:content-none prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:rounded-lg prose-pre:text-xs prose-table:text-xs prose-th:bg-gray-50 prose-th:px-3 prose-th:py-1.5 prose-th:text-left prose-th:font-medium prose-th:text-gray-700 prose-td:px-3 prose-td:py-1.5 prose-td:border-t prose-td:border-gray-100 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-hr:my-3 prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline prose-blockquote:border-primary-300 prose-blockquote:text-gray-600">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
@@ -108,7 +108,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
                 </div>
               )}
               {message.isStreaming && (
-                <span className="inline-block w-1.5 h-4 bg-primary-500 ml-0.5 animate-pulse rounded-sm" />
+                <span className="inline-block w-1.5 h-4 bg-primary-500 ml-0.5 animate-pulse rounded-sm motion-reduce:animate-none" />
               )}
             </div>
 
@@ -120,7 +120,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
                 title="Copy response"
               >
                 {copied ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
@@ -140,7 +140,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
 
         {/* Latency */}
         {!isUser && !message.isStreaming && message.latencyMs != null && (
-          <div className="flex items-center gap-1 mt-1 ml-1 text-[10px] text-gray-400">
+          <div className="flex items-center gap-1 mt-1 ml-1 text-[11px] text-gray-400">
             <Clock className="w-3 h-3" />
             {(message.latencyMs / 1000).toFixed(1)}s
           </div>
@@ -169,42 +169,42 @@ function ApprovalButtons({
 }) {
   if (approval.status === "approved") {
     return (
-      <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200">
-        <Check className="w-4 h-4 text-emerald-600" />
-        <span className="text-xs font-medium text-emerald-700">Approved — push in progress</span>
+      <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--ok-bg)] border border-[rgba(31,138,91,0.3)]">
+        <Check className="w-4 h-4 text-[var(--ok)]" />
+        <span className="text-xs font-medium text-[var(--ok-ink)]">Approved — push in progress</span>
       </div>
     );
   }
 
   if (approval.status === "denied") {
     return (
-      <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 border border-red-200">
-        <XCircle className="w-4 h-4 text-red-600" />
-        <span className="text-xs font-medium text-red-700">Denied — push cancelled</span>
+      <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--no-bg)] border border-[rgba(194,70,61,0.3)]">
+        <XCircle className="w-4 h-4 text-[var(--no-ink)]" />
+        <span className="text-xs font-medium text-[var(--no-ink)]">Denied — push cancelled</span>
       </div>
     );
   }
 
   return (
-    <div className="mt-2 rounded-lg border border-[var(--border-light)] bg-white overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 border-b border-amber-100">
-        <ShieldCheck className="w-4 h-4 text-amber-600" />
-        <span className="text-xs font-semibold text-amber-800">Approval Required</span>
-        <span className="text-[10px] text-amber-600 ml-auto">
+    <div className="mt-2 rounded-lg border border-rule bg-white overflow-hidden">
+      <div className="flex items-center gap-2 border-b border-[rgba(233,138,23,0.25)] bg-[#fff3df] px-3 py-2">
+        <ShieldCheck className="h-4 w-4 text-[var(--wait-ink)]" strokeWidth={1.5} />
+        <span className="text-[13px] font-medium text-[var(--wait-ink)]">Waiting for your approval</span>
+        <span className="text-[11px] text-ink-2 ml-auto">
           {approval.tableCount} tables &middot; {approval.rowCount} rows
         </span>
       </div>
       <div className="flex items-center justify-end gap-2 px-3 py-2">
         <button
           onClick={onDeny}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+          className="flex h-8 items-center gap-1.5 rounded-lg border border-rule-2 bg-surface px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <XCircle className="w-3.5 h-3.5" />
           Deny
         </button>
         <button
           onClick={onApprove}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
+          className="flex h-8 items-center gap-1.5 rounded-lg bg-[var(--amber)] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:bg-[var(--amber-h)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <Check className="w-3.5 h-3.5" />
           Approve
@@ -230,7 +230,7 @@ function ToolCallBadge({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="border border-[var(--border-light)] rounded-lg bg-gray-50 text-xs overflow-hidden">
+    <div className="border border-rule rounded-lg bg-gray-50 text-xs overflow-hidden">
       <button
         onClick={() => setExpanded(!expanded)}
         className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-gray-100 transition-colors"
@@ -254,7 +254,7 @@ function ToolCallBadge({
       </button>
 
       {expanded && (
-        <div className="px-3 py-2 border-t border-[var(--border-light)] space-y-1">
+        <div className="px-3 py-2 border-t border-rule space-y-1">
           <div>
             <span className="text-gray-500">Args: </span>
             <code className="text-gray-700">

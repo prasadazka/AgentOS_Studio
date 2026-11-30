@@ -22,10 +22,20 @@ import {
 } from "recharts";
 import { Maximize2, Minimize2, Download } from "lucide-react";
 
+// Sydiqa chart colours, in order (src/styles/tokens.css). Never the status colours.
 const COLORS = [
-  "#4285F4", "#EA4335", "#34A853", "#FBBC04", "#8AB4F8",
-  "#F28B82", "#81C995", "#FDD663", "#A8DAB5", "#F6AEA9",
+  "#0E0F12", "#2F6F73", "#B07A2A", "#6E5A8A", "#3F6FA8", "#8A7F6D",
 ];
+
+const TICK = { fontSize: 11, fill: "#6F6A62", fontFamily: "var(--font-mono)" };
+const TOOLTIP = {
+  background: "#FFFFFF",
+  border: "1px solid rgba(14,15,18,0.16)",
+  borderRadius: 8,
+  boxShadow: "0 12px 32px -12px rgba(14,15,18,0.18)",
+  fontSize: 12,
+  color: "#0E0F12",
+};
 
 interface ChartData {
   type: "bar" | "line" | "area" | "pie" | "scatter";
@@ -125,7 +135,7 @@ export default function ChartRenderer({ json }: { json: string }) {
     chart = JSON.parse(json);
   } catch {
     return (
-      <div className="text-xs text-red-500 bg-red-50 rounded-lg p-3">
+      <div className="text-xs text-[var(--no-ink)] bg-[var(--no-bg)] rounded-lg p-3">
         Invalid chart data
       </div>
     );
@@ -184,7 +194,7 @@ export default function ChartRenderer({ json }: { json: string }) {
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip />
+              <Tooltip contentStyle={TOOLTIP} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
@@ -194,10 +204,10 @@ export default function ChartRenderer({ json }: { json: string }) {
         return (
           <ResponsiveContainer width={width} height={height}>
             <LineChart data={chart.data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E8EAED" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
-              <YAxis tick={{ fontSize: 11 }} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(14,15,18,0.1)" />
+              <XAxis dataKey="name" tick={TICK} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
+              <YAxis tick={TICK} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
+              <Tooltip contentStyle={TOOLTIP} />
               {numericKeys.length > 1 && <Legend />}
               {numericKeys.map((key, i) => (
                 <Line
@@ -218,10 +228,10 @@ export default function ChartRenderer({ json }: { json: string }) {
         return (
           <ResponsiveContainer width={width} height={height}>
             <AreaChart data={chart.data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E8EAED" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
-              <YAxis tick={{ fontSize: 11 }} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(14,15,18,0.1)" />
+              <XAxis dataKey="name" tick={TICK} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
+              <YAxis tick={TICK} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
+              <Tooltip contentStyle={TOOLTIP} />
               {numericKeys.length > 1 && <Legend />}
               {numericKeys.map((key, i) => (
                 <Area
@@ -242,10 +252,10 @@ export default function ChartRenderer({ json }: { json: string }) {
         return (
           <ResponsiveContainer width={width} height={height}>
             <ScatterChart>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E8EAED" />
-              <XAxis dataKey={numericKeys[0] || "x"} name={numericKeys[0] || "x"} tick={{ fontSize: 11 }} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
-              <YAxis dataKey={numericKeys[1] || "y"} name={numericKeys[1] || "y"} tick={{ fontSize: 11 }} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
-              <Tooltip cursor={{ strokeDasharray: "3 3" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(14,15,18,0.1)" />
+              <XAxis dataKey={numericKeys[0] || "x"} name={numericKeys[0] || "x"} tick={TICK} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
+              <YAxis dataKey={numericKeys[1] || "y"} name={numericKeys[1] || "y"} tick={TICK} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
+              <Tooltip cursor={{ strokeDasharray: "3 3" }} contentStyle={TOOLTIP} />
               <Scatter data={chart.data} fill={COLORS[0]} />
             </ScatterChart>
           </ResponsiveContainer>
@@ -256,10 +266,10 @@ export default function ChartRenderer({ json }: { json: string }) {
         return (
           <ResponsiveContainer width={width} height={height}>
             <BarChart data={chart.data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E8EAED" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
-              <YAxis tick={{ fontSize: 11 }} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(14,15,18,0.1)" />
+              <XAxis dataKey="name" tick={TICK} label={chart.xLabel ? { value: chart.xLabel, position: "insideBottom", offset: -5, fontSize: 11 } : undefined} />
+              <YAxis tick={TICK} label={chart.yLabel ? { value: chart.yLabel, angle: -90, position: "insideLeft", fontSize: 11 } : undefined} />
+              <Tooltip contentStyle={TOOLTIP} />
               {numericKeys.length > 1 && <Legend />}
               {numericKeys.map((key, i) => (
                 <Bar
@@ -276,10 +286,10 @@ export default function ChartRenderer({ json }: { json: string }) {
   }
 
   return (
-    <div className="my-3 bg-white border border-[var(--border-light)] rounded-lg overflow-hidden">
+    <div className="my-3 bg-white border border-rule rounded-lg overflow-hidden">
       {/* Chart header */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--border-light)] bg-gray-50">
-        <span className="text-xs font-semibold text-gray-700">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-rule bg-gray-50">
+        <span className="text-xs font-medium text-gray-700">
           {chart.title || "Chart"}
         </span>
         <div className="flex items-center gap-1">

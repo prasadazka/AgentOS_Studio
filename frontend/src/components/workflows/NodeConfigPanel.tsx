@@ -53,7 +53,7 @@ function InputFieldBuilder({
           onClick={addField}
           className="flex items-center gap-1 text-[11px] font-medium text-primary-600 hover:text-primary-700"
         >
-          <Plus className="w-3 h-3" /> Add Field
+          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Add field
         </button>
       </div>
 
@@ -298,7 +298,7 @@ function AgentConfig({
       {/* System Prompt */}
       {showConfig && (
         <div>
-          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">System Prompt</label>
+          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Instructions</label>
           <p className="text-[11px] text-gray-400 mt-0.5 mb-1">
             Drag tools from below into the prompt to insert <code className="bg-gray-100 px-0.5 rounded font-mono">{"{{tool:name}}"}</code> variables
           </p>
@@ -339,7 +339,7 @@ function AgentConfig({
               onClick={() => setShowToolPicker(!showToolPicker)}
               className="flex items-center gap-0.5 text-[11px] font-medium text-primary-600 hover:text-primary-700"
             >
-              <Plus className="w-3 h-3" /> Add Tool
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Add tool
             </button>
           </div>
 

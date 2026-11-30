@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
+import { Maximize, Minus, Plus } from "lucide-react";
 import L from "leaflet";
 
 // Fix Leaflet default marker icon (webpack breaks asset URLs)
@@ -72,21 +73,26 @@ function MapControls({
   };
 
   const btnClass =
-    "w-8 h-8 flex items-center justify-center bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 active:bg-gray-100 text-base font-bold leading-none select-none";
+    "flex h-8 w-8 select-none items-center justify-center text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink";
 
   return (
-    <div className="absolute top-3 left-3 z-[1000] flex flex-col rounded-lg overflow-hidden shadow">
-      <button type="button" onClick={zoomIn} title="Zoom in" className={`${btnClass} rounded-t-lg border-b-0`}>
-        +
+    <div className="absolute left-3 top-3 z-[1000] flex flex-col gap-0.5 rounded-lg border border-rule bg-surface p-1">
+      <button type="button" onClick={zoomIn} title="Zoom in" aria-label="Zoom in" className={`${btnClass} rounded-md`}>
+        <Plus className="h-4 w-4" strokeWidth={1.5} />
       </button>
-      <button type="button" onClick={zoomOut} title="Zoom out" className={`${btnClass} border-b-0`}>
-        &minus;
+      <button type="button" onClick={zoomOut} title="Zoom out" aria-label="Zoom out" className={`${btnClass} rounded-md`}>
+        <Minus className="h-4 w-4" strokeWidth={1.5} />
       </button>
-      <button type="button" onClick={resetView} title="Reset view" className={`${btnClass} rounded-b-lg text-sm`}>
-        &#8962;
+      <button type="button" onClick={resetView} title="Fit to the data" aria-label="Fit to the data" className={`${btnClass} rounded-md`}>
+        <Maximize className="h-4 w-4" strokeWidth={1.5} />
       </button>
     </div>
   );
+}
+
+/** Feature properties come from data files: never insert them as HTML. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 }
 
 export default function MapViewer({ geoData }: MapViewerProps) {
@@ -107,10 +113,10 @@ export default function MapViewer({ geoData }: MapViewerProps) {
         .slice(0, 20)
         .map(
           ([k, v]) =>
-            `<tr><td style="font-weight:600;padding-right:8px;white-space:nowrap">${k}</td><td>${v}</td></tr>`
+            `<tr><td style="font-family:var(--font-mono);font-size:11px;color:#6F6A62;padding:2px 10px 2px 0;white-space:nowrap;vertical-align:top">${escapeHtml(k)}</td><td style="padding:2px 0;color:#0E0F12">${escapeHtml(String(v))}</td></tr>`
         )
         .join("");
-      layer.bindPopup(`<table style="font-size:12px">${rows}</table>`, {
+      layer.bindPopup(`<table style="font-family:var(--font-sans);font-size:13px;line-height:18px">${rows}</table>`, {
         maxWidth: 320,
         maxHeight: 250,
       });
@@ -120,19 +126,19 @@ export default function MapViewer({ geoData }: MapViewerProps) {
   const pointToLayer = (_: GeoJSON.Feature, latlng: L.LatLng) => {
     return L.circleMarker(latlng, {
       radius: 5,
-      fillColor: "#3b82f6",
-      color: "#1e40af",
-      weight: 1,
+      fillColor: "#0E0F12",
+      color: "#FFFFFF",
+      weight: 1.5,
       opacity: 1,
-      fillOpacity: 0.7,
+      fillOpacity: 0.85,
     });
   };
 
   return (
     <div className="relative w-full h-full">
       {/* Point count badge */}
-      <div className="absolute top-3 right-3 z-[1000] bg-white/90 backdrop-blur px-3 py-1.5 rounded-lg shadow text-xs font-medium text-gray-700">
-        {featureCount.toLocaleString()} features
+      <div className="absolute right-3 top-3 z-[1000] rounded-md border border-rule bg-surface px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2 tabular">
+        {featureCount.toLocaleString("en-US")} features
       </div>
 
       <MapContainer
@@ -140,7 +146,7 @@ export default function MapViewer({ geoData }: MapViewerProps) {
         zoom={5}
         zoomControl={false}
         className="w-full h-full"
-        style={{ minHeight: "500px", background: "#f8fafc" }}
+        style={{ minHeight: "500px", background: "#F7F4E8" }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -152,6 +158,7 @@ export default function MapViewer({ geoData }: MapViewerProps) {
             data={geoData}
             onEachFeature={onEachFeature}
             pointToLayer={pointToLayer}
+            style={() => ({ color: "#2F6F73", weight: 2, fillColor: "#2F6F73", fillOpacity: 0.12 })}
           />
         )}
         <InvalidateSize />

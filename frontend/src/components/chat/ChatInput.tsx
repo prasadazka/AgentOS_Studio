@@ -32,21 +32,22 @@ export default function ChatInput({
   }
 
   return (
-    <div className="shrink-0 bg-white px-8 pb-7 pt-3">
-      <div className="flex items-end gap-3">
+    <div className="shrink-0 border-t border-rule bg-surface px-4 pb-4 pt-3 md:px-8">
+      <div className="mx-auto flex max-w-3xl items-end gap-2">
         <textarea
           ref={inputRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Type a message..."
+          placeholder="Ask a question…"
+          aria-label="Message"
           disabled={disabled}
           rows={1}
-          className="max-h-32 min-h-[52px] flex-1 resize-none rounded-xl border border-gray-200 px-5 py-3.5 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-500 focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 disabled:opacity-50"
-          style={{ height: "52px" }}
+          className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-rule-2 bg-surface px-4 py-2.5 text-[15px] leading-6 text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:bg-sunken disabled:text-faint"
+          style={{ height: "44px" }}
           onInput={(e) => {
             const el = e.target as HTMLTextAreaElement;
-            el.style.height = "52px";
+            el.style.height = "44px";
             el.style.height = Math.min(el.scrollHeight, 128) + "px";
           }}
         />
@@ -54,11 +55,15 @@ export default function ChatInput({
           onClick={handleSubmit}
           disabled={disabled || !value.trim()}
           aria-label="Send message"
-          className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
+          type="button"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <SendHorizontal className="h-5 w-5" strokeWidth={1.8} />
+          <SendHorizontal className="h-[18px] w-[18px]" strokeWidth={1.5} />
         </button>
       </div>
+      <p className="mx-auto mt-1.5 hidden max-w-3xl font-mono text-[11px] text-mute md:block">
+        Enter sends · Shift+Enter adds a line
+      </p>
     </div>
   );
 }

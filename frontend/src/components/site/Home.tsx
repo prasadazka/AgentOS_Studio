@@ -23,6 +23,34 @@ const NAV_LINKS = [
 
 type Stage = "film" | "ink" | "on";
 
+/** When the intro film last played on this browser. */
+const FILM_SEEN_KEY = "sydiqa.intro-seen";
+const FILM_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Whether the intro film plays on this visit:
+ * - never with reduced motion;
+ * - ?film=1 always plays it (demos, reviews); ?film=0 never does;
+ * - otherwise once, then not again on this browser for 7 days;
+ * - and not on data saver or a 3G-or-slower connection.
+ */
+function filmShouldPlay(): boolean {
+  if (prefersReducedMotion()) return false;
+  const forced = new URLSearchParams(window.location.search).get("film");
+  if (forced === "1") return true;
+  if (forced === "0") return false;
+  try {
+    const seen = Number(localStorage.getItem(FILM_SEEN_KEY) || 0);
+    if (seen && Date.now() - seen < FILM_INTERVAL_MS) return false;
+  } catch {
+    // storage blocked: fall through and play
+  }
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData) return false;
+  if (conn?.effectiveType && /(^|-)(2g|3g)$/.test(conn.effectiveType)) return false;
+  return true;
+}
+
 export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const filmRef = useRef<HTMLDivElement>(null);
@@ -32,6 +60,15 @@ export default function Home() {
   const [inked, setInked] = useState(0);
   const [filmMounted, setFilmMounted] = useState(true);
   const [navDark, setNavDark] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const skipRef = useRef<(() => void) | null>(null);
+  // Decided once per page load, so a re-run of the effect can't change its mind.
+  const playFilm = useRef<boolean | null>(null);
+
+  // While the film plays, the page under it can't be reached by keyboard or screen reader.
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.inert = stage === "film" && filmMounted;
+  }, [stage, filmMounted]);
 
   // The page the sheet becomes: the statement inks in, then the rest arrives.
   const showPage = useCallback((fast: boolean) => {
@@ -73,8 +110,10 @@ export default function Home() {
       video?.removeEventListener("ended", onEnded);
       video?.removeEventListener("error", skip);
     }
-    function skip() {
+    function skip(e?: Event) {
       if (!alive) return;
+      // Tab moves to the "Skip intro" button instead of skipping straight away.
+      if (e instanceof KeyboardEvent && e.key === "Tab") return;
       detach();
       showPage(true);
     }
@@ -84,9 +123,18 @@ export default function Home() {
       showPage(false);
     }
 
-    if (prefersReducedMotion() || !video) {
+    skipRef.current = () => skip();
+
+    if (playFilm.current === null) playFilm.current = !!video && filmShouldPlay();
+
+    if (!video || !playFilm.current) {
       showPage(true);
     } else {
+      try {
+        localStorage.setItem(FILM_SEEN_KEY, String(Date.now()));
+      } catch {
+        // storage blocked: the film plays again next time
+      }
       document.body.style.overflow = "hidden";
       // portrait cut on phones, lighter file on smaller screens; it ends on the page's own paper colour
       const portrait = window.innerWidth / window.innerHeight < 0.8;
@@ -100,7 +148,7 @@ export default function Home() {
       video.addEventListener("ended", onEnded);
       video.addEventListener("error", skip);
       const p = video.play();
-      if (p) p.catch(skip);
+      if (p) p.catch(() => skip());
       // never leave anyone waiting on a slow load
       timers.current.push(
         setTimeout(() => {
@@ -117,6 +165,7 @@ export default function Home() {
     const pending = timers.current;
     return () => {
       alive = false;
+      skipRef.current = null;
       detach();
       pending.forEach(clearTimeout);
       timers.current = [];
@@ -159,6 +208,15 @@ export default function Home() {
 
   return (
     <div className={s.site}>
+      {stage === "film" && filmMounted && (
+        <button
+          type="button"
+          className={s.skipIntro}
+          onClick={() => skipRef.current?.()}
+        >
+          Skip intro
+        </button>
+      )}
       {filmMounted && (
         <div ref={filmRef} className={`${s.film} ${stage !== "film" ? s.gone : ""}`} aria-hidden="true">
           <video ref={videoRef} muted playsInline preload="auto" />
@@ -193,7 +251,7 @@ export default function Home() {
         </div>
       </nav>
 
-      <main className={mainClass}>
+      <main className={mainClass} ref={mainRef}>
         <section className={s.first} aria-label="Introduction">
           <Rules cols={[0.12, 0.5, 0.88]} rows={[0.16, 0.84]} />
           <div className={`${s.mono} ${s.eyebrow} ${s.later}`}>Sydiqa</div>

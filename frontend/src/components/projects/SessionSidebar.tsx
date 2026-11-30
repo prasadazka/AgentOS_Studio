@@ -26,15 +26,15 @@ export default function SessionSidebar({
     <div className="flex min-h-0 flex-1 flex-col bg-white px-4 pt-5">
       <button
         onClick={onCreate}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 text-[15px] font-medium text-white transition-colors hover:bg-primary-700"
       >
         <Plus className="h-5 w-5" strokeWidth={2.4} />
-        New Chat
+        New chat
       </button>
 
       <div className="mt-5 flex items-center justify-between">
-        <h2 className="text-[16px] font-semibold leading-5 text-gray-900">
-          Recent Chat
+        <h2 className="text-[16px] font-medium leading-5 text-gray-900">
+          Recent chats
         </h2>
         {onClearAll && sessions.length > 0 && (
           <button
@@ -42,7 +42,7 @@ export default function SessionSidebar({
             onClick={onClearAll}
             title="Clear all history"
             aria-label="Clear all chat history"
-            className="rounded p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-danger"
+            className="rounded p-1 text-gray-400 transition-colors hover:bg-[var(--no-bg)] hover:text-danger"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -119,9 +119,9 @@ function SessionItem({
             if (e.key === "Enter") handleSave();
             if (e.key === "Escape") handleCancel();
           }}
-          className="flex-1 min-w-0 text-sm bg-white border border-primary-200 rounded px-2 py-1 outline-none focus:border-primary-400"
+          className="flex-1 min-w-0 text-sm bg-white border border-primary-200 rounded px-2 py-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
-        <button onClick={handleSave} className="p-0.5 text-green-600 hover:text-green-700">
+        <button onClick={handleSave} className="p-0.5 text-[var(--ok)] hover:text-[var(--ok-ink)]">
           <Check className="w-3.5 h-3.5" />
         </button>
         <button onClick={handleCancel} className="p-0.5 text-gray-400 hover:text-gray-600">
@@ -136,7 +136,7 @@ function SessionItem({
       className={cn(
         "group mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-[14px] transition-colors",
         isActive
-          ? "bg-primary-50 font-semibold text-gray-900"
+          ? "bg-primary-50 font-medium text-gray-900"
           : "text-gray-700 hover:bg-gray-50"
       )}
       onClick={() => onSelect(session.id)}
@@ -159,7 +159,7 @@ function SessionItem({
             e.stopPropagation();
             onDelete(session.id);
           }}
-          className="p-0.5 text-gray-400 hover:text-red-500"
+          className="p-0.5 text-gray-400 hover:text-[var(--no-ink)]"
           title="Delete"
         >
           <Trash2 className="w-3 h-3" />
