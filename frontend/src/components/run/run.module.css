@@ -1,0 +1,456 @@
+/* The run window and its parts. Tokens come from src/styles/tokens.css. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.eyebrow {
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* ======================= workflow node ======================= */
+.node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg);
+  transition: border-color var(--t-run) var(--ease), box-shadow var(--t-run) var(--ease),
+    opacity var(--t-run) var(--ease), background-color var(--t-run) var(--ease);
+}
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+}
+.tile svg {
+  width: 16px;
+  height: 16px;
+}
+.node[data-type="start"] .tile {
+  background: var(--step-start);
+}
+.node[data-type="agent"] .tile {
+  background: var(--step-agent);
+}
+.node[data-type="tool"] .tile {
+  background: var(--step-tool);
+}
+.node[data-type="condition"] .tile {
+  background: var(--step-condition);
+}
+.node[data-type="approval"] .tile {
+  background: var(--step-approval);
+}
+.node[data-type="end"] .tile {
+  background: var(--step-end);
+}
+.nodeText {
+  display: grid;
+  min-width: 0;
+}
+.nodeType {
+  font: 500 10.5px/14px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.nodeName {
+  font: 500 14px/18px var(--font-sans);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.nodeDetail {
+  margin-top: 1px;
+  font: 400 12px/16px var(--font-sans);
+  color: var(--mute);
+}
+.nodePill {
+  position: absolute;
+  top: -11px;
+  right: 10px;
+}
+.node[data-state="todo"] {
+  opacity: 0.55;
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.6);
+}
+.node[data-state="skipped"] {
+  opacity: 0.5;
+  border-style: dashed;
+  border-color: var(--skip-line);
+}
+.node[data-state="running"] {
+  border-color: var(--run-line);
+  box-shadow: 0 0 0 3px rgba(14, 15, 18, 0.07);
+}
+.node[data-state="waiting"] {
+  border-color: var(--wait-line);
+  background: #fffaf1;
+  box-shadow: 0 0 0 5px rgba(255, 165, 61, 0.22);
+}
+.node[data-state="done"] {
+  border-color: rgba(31, 138, 91, 0.55);
+}
+.node[data-state="rejected"] {
+  border-color: rgba(194, 70, 61, 0.6);
+}
+.node[data-selected="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ======================= run window ======================= */
+.window {
+  container-type: inline-size;
+  position: relative;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--sunken);
+  border-bottom: 1px solid var(--rule);
+}
+.barTitle {
+  min-width: 0;
+  font: 500 12px/16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.barSub {
+  color: var(--mute);
+}
+.canvas {
+  position: relative;
+  padding: 40px 16px 20px;
+  background-image: radial-gradient(rgba(14, 15, 18, 0.12) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+.flow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.step {
+  position: relative;
+  display: grid;
+}
+/* edges: hairline, green once passed, amber dashed into a waiting step */
+.step[data-edge]::before {
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: -18px;
+  height: 18px;
+  border-left: 1.5px dashed var(--rule-2);
+}
+.step[data-edge="done"]::before {
+  border-left: 2px solid var(--ok-line);
+}
+.step[data-edge="waiting"]::before {
+  border-left: 1.5px dashed var(--wait-line);
+}
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+.cards:empty {
+  display: none;
+}
+.slotApproval {
+  order: 1;
+}
+.slotRecord {
+  order: 2;
+}
+.enter {
+  animation: cardIn var(--t-panel) var(--ease) both;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  font: 400 13px/18px var(--font-sans);
+  color: var(--mute);
+}
+
+@container (min-width: 620px) {
+  .canvas {
+    padding: 48px 24px 24px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .slotRecord {
+    order: 1;
+  }
+  .slotApproval {
+    order: 2;
+  }
+  .cards > :only-child {
+    grid-column: 2;
+  }
+}
+
+/* the whole run in one row, as in the builder */
+@container (min-width: 1000px) {
+  .canvas {
+    padding: 56px 28px 28px;
+  }
+  .flow {
+    grid-template-columns: repeat(var(--steps, 7), minmax(0, 1fr));
+    gap: 22px;
+  }
+  .flow .node {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 120px;
+    padding: 14px 12px 12px;
+  }
+  .flow .nodePill {
+    left: 10px;
+    right: auto;
+  }
+  .step[data-edge]::before {
+    left: -22px;
+    top: 50%;
+    width: 22px;
+    height: 0;
+    border-left: 0;
+    border-top: 1.5px dashed var(--rule-2);
+  }
+  .step[data-edge="done"]::before {
+    border-left: 0;
+    border-top: 2px solid var(--ok-line);
+  }
+  .step[data-edge="waiting"]::before {
+    border-left: 0;
+    border-top: 1.5px dashed var(--wait-line);
+  }
+  .cards {
+    grid-template-columns: minmax(0, 380px) minmax(0, 440px);
+    justify-content: space-between;
+    margin-top: 48px;
+  }
+}
+
+/* ======================= approval card ======================= */
+.approval {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-float);
+}
+.askHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #fff3df;
+  border-bottom: 1px solid rgba(233, 138, 23, 0.25);
+  color: var(--wait-ink);
+  transition: background-color var(--t-panel) var(--ease), color var(--t-panel) var(--ease);
+}
+.askState {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/20px var(--font-sans);
+}
+.askState::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wait-line);
+}
+.askHead .eyebrow {
+  color: inherit;
+}
+.approval[data-state="approved"] .askHead {
+  background: #eef6f0;
+  border-bottom-color: rgba(31, 138, 91, 0.2);
+  color: var(--ok-ink);
+}
+.approval[data-state="approved"] .askState::before {
+  background: var(--ok);
+}
+.approval[data-state="rejected"] .askHead {
+  background: #fbeeec;
+  border-bottom-color: rgba(194, 70, 61, 0.2);
+  color: var(--no-ink);
+}
+.approval[data-state="rejected"] .askState::before {
+  background: var(--no);
+}
+.askBody {
+  padding: 16px 18px 4px;
+}
+.askTitle {
+  font: 500 18px/24px var(--font-sans);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.askPrompt {
+  margin-top: 8px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink-2);
+}
+.facts {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink-2);
+}
+.facts li {
+  position: relative;
+  padding-left: 16px;
+}
+.facts li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 1.5px;
+  background: var(--mute);
+}
+.askMeta {
+  margin-top: 12px;
+  font: 400 12px/16px var(--font-mono);
+  color: var(--mute);
+}
+.askActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--rule);
+}
+.askActions > * {
+  min-width: 112px;
+}
+.askDone {
+  margin-top: 16px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--rule);
+  font: 400 13px/18px var(--font-sans);
+  color: var(--mute);
+}
+
+/* ======================= run record ======================= */
+.record {
+  padding: 16px 18px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg);
+}
+.recordHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.recordHead .eyebrow {
+  color: var(--ink-2);
+}
+.lines {
+  list-style: none;
+  font: 400 12.5px/18px var(--font-mono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: var(--r-sm);
+}
+.lines li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lines li > span:last-child {
+  flex: none;
+}
+.lines .ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+.lines .no {
+  background: var(--no-bg);
+  color: var(--no-ink);
+}
+.lines .pending {
+  color: var(--mute);
+}
+.recordFoot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font: 400 12px/16px var(--font-mono);
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .askHead {
+    transition: none;
+  }
+  .enter {
+    animation: none;
+  }
+}

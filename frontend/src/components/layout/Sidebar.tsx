@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 import { useState } from "react";
 
 const navItems = [
@@ -50,7 +51,7 @@ export default function Sidebar() {
           </div>
           {!collapsed && (
             <span className="font-semibold text-[15px] text-gray-900 whitespace-nowrap">
-              AgentOS Studio
+              {BRAND.name}
             </span>
           )}
         </div>

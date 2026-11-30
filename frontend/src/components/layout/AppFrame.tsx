@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import TopNav from "@/components/layout/TopNav";
 import AuthGate from "@/components/layout/AuthGate";
+import { ToastProvider } from "@/components/ui/Toast";
 
 /**
  * Public marketing pages. They render on their own: no login gate, no app
@@ -19,10 +20,12 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthGate>
-      <div className="flex h-screen flex-col overflow-hidden">
-        <TopNav />
-        <main className="flex-1 overflow-auto">{children}</main>
-      </div>
+      <ToastProvider>
+        <div className="flex h-screen flex-col overflow-hidden bg-paper">
+          <TopNav />
+          <main className="flex-1 overflow-auto">{children}</main>
+        </div>
+      </ToastProvider>
     </AuthGate>
   );
 }

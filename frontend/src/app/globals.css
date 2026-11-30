@@ -2,35 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * The older variable names used across the app, pointed at the Sydiqa tokens
+ * (src/styles/tokens.css) so existing screens pick up the new look.
+ */
 :root {
   /* Surfaces */
-  --bg-primary: #ffffff;
-  --bg-secondary: #f7f8fb;
-  --bg-tertiary: #f1f2f7;
+  --bg-primary: var(--surface);
+  --bg-secondary: var(--paper);
+  --bg-tertiary: var(--sunken);
 
   /* Text */
-  --text-primary: #081426;
-  --text-secondary: #55566f;
-  --text-tertiary: #77788c;
-  --text-on-dark: #dbdef4;
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-tertiary: var(--mute);
+  --text-on-dark: var(--on-night);
 
   /* Lines */
-  --border: #e4e5ec;
-  --border-light: #eff0f5;
+  --border: var(--rule-2);
+  --border-light: var(--rule);
 
-  /* Brand */
-  --accent: #1c2fba;
-  --accent-hover: #1829a3;
-  --accent-light: #eef0fd;
-  --accent-bright: #5166ed;
+  /* Action */
+  --accent: var(--ink);
+  --accent-hover: var(--ink-hover);
+  --accent-light: var(--sunken);
+  --accent-bright: var(--ink-2);
 
   /* Status */
-  --success: #1ba97b;
-  --warning: #f5a524;
-  --danger: #e5484d;
+  --success: var(--ok);
+  --warning: var(--wait-line);
+  --danger: var(--no);
 
-  /* Brand gradient (login visual panel, hero surfaces) */
-  --brand-gradient: linear-gradient(90deg, #2d264b 0%, #1c2fba 50%, #9292fa 100%);
+  /* Retired: the indigo gradient. Kept as a name so nothing breaks. */
+  --brand-gradient: linear-gradient(var(--ink), var(--ink));
 }
 
 * {
@@ -40,9 +44,9 @@
 }
 
 body {
-  color: var(--text-primary);
-  background: var(--bg-secondary);
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -58,17 +62,20 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d6e0;
+  background: rgb(var(--rgb-gray-300));
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a9abbc;
+  background: rgb(var(--rgb-gray-400));
 }
 
 /* Utility classes */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }

@@ -3,22 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import s from "./home.module.css";
 
-/** The Sydiqa mark: a sheet with its corner folded and a check on it. */
-export function SydiqaMark() {
-  return (
-    <svg viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <path d="M5 2.5h8.5L18 7v12.5H5z" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M13.5 2.5V7H18" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M8.5 13.2l2.2 2.2 4-4.4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+// The mark lives with the brand, so the site and the app share one drawing.
+export { SydiqaMark } from "@/components/brand/SydiqaMark";
 
 /** Faint ruled lines with + markers where they cross. Positions are fractions of the box. */
 export function Rules({

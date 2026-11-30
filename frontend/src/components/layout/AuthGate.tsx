@@ -43,7 +43,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (allowed !== true) {
     // Blank while checking or redirecting, so the dashboard never flashes.
-    return <div className="h-screen bg-white" aria-hidden="true" />;
+    return <div className="h-screen bg-paper" aria-hidden="true" />;
   }
 
   return <>{children}</>;
