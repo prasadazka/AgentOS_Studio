@@ -140,7 +140,7 @@ export default function NewProjectPage() {
             </select>
             <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-700" />
           </div>
-          <p className="text-[13px] leading-5 text-[#A5A6B5]">
+          <p className="text-[13px] leading-5 text-mute">
             This agent will answer questions about your uploaded files.
           </p>
         </div>

@@ -326,6 +326,14 @@
 .approval[data-state="rejected"] .askState::before {
   background: var(--no);
 }
+.approval[data-state="expired"] .askHead {
+  background: var(--paper-2);
+  border-bottom-color: var(--rule);
+  color: var(--ink-2);
+}
+.approval[data-state="expired"] .askState::before {
+  background: var(--skip-line);
+}
 .askBody {
   padding: 16px 18px 4px;
 }

@@ -17,7 +17,7 @@ const MapViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex-1 flex items-center justify-center text-gray-400">
+      <div className="flex-1 flex items-center justify-center text-mute">
         <Loader2 className="w-6 h-6 animate-spin mr-2" />
         Loading map...
       </div>

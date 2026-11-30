@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import r from "./run-demo.module.css";
-import { prefersReducedMotion, useInView } from "./parts";
+import { SCROLL_FX_QUERY, prefersReducedMotion, useInView } from "./parts";
 
 /*
  * A sample run of the groundwater-records workflow (backend/seed_gwdb_workflow.py):
@@ -101,6 +101,38 @@ function clock(): string {
 
 export default function RunDemo() {
   const [winRef, inView] = useInView<HTMLDivElement>(0.4);
+  // Desktop with a mouse: the steps follow the scroll until the run waits for you.
+  const scrollDriven = useRef(false);
+  useEffect(() => {
+    const el = winRef.current;
+    if (!el || !window.matchMedia(SCROLL_FX_QUERY).matches) return;
+    scrollDriven.current = true;
+    let reached = -1;
+    let raf = 0;
+    function onScroll() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        // from the window's top at 85% of the screen to its top at 25%
+        const p = Math.min(Math.max((vh * 0.85 - r.top) / (vh * 0.6), 0), 1);
+        const c = Math.min(REVIEW, Math.floor(p * (REVIEW + 0.999)));
+        if (p <= 0 || c <= reached) return;
+        reached = c;
+        setCursor(c);
+        setPhase(c >= REVIEW ? "waiting" : "running");
+        if (c >= REVIEW) window.removeEventListener("scroll", onScroll);
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [phase, setPhase] = useState<Phase>("idle");
   const [cursor, setCursor] = useState(-1);
   const [decidedAt, setDecidedAt] = useState("");
@@ -138,7 +170,7 @@ export default function RunDemo() {
   }, []);
 
   useEffect(() => {
-    if (inView && phase === "idle") start();
+    if (inView && phase === "idle" && !scrollDriven.current) start();
   }, [inView, phase, start]);
 
   useEffect(() => clear, []);

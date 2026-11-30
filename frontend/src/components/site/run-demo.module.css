@@ -73,7 +73,7 @@
 }
 .pIdle {
   background: rgba(14, 15, 18, 0.06);
-  color: var(--mute);
+  color: var(--ink-2);
 }
 .pRun {
   background: var(--run-bg);

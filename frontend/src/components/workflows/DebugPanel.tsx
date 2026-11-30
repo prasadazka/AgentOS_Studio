@@ -44,7 +44,7 @@ function JsonBlock({ data, maxHeight = "max-h-60" }: { data: unknown; maxHeight?
         className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 opacity-0 group-hover:opacity-100 transition-opacity z-10"
         title="Copy"
       >
-        {copied ? <Check className="w-3 h-3 text-[var(--ok)]" /> : <Copy className="w-3 h-3 text-gray-400" />}
+        {copied ? <Check className="w-3 h-3 text-[var(--ok)]" /> : <Copy className="w-3 h-3 text-mute" />}
       </button>
       <pre className={`text-[11px] font-mono bg-gray-50 border border-gray-200 rounded p-2 overflow-auto ${maxHeight} whitespace-pre-wrap break-words text-gray-700 leading-relaxed`}>
         {text}
@@ -87,13 +87,13 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
         className={`w-full flex items-center gap-2 px-3 py-2 text-left ${hasData ? "cursor-pointer hover:bg-gray-50" : "cursor-default"}`}
       >
         {/* Index */}
-        <span className="text-[11px] text-gray-400 w-5 text-right flex-shrink-0">
+        <span className="text-[11px] text-mute w-5 text-right flex-shrink-0">
           {index + 1}
         </span>
 
         {/* Expand toggle */}
         {hasData ? (
-          expanded ? <ChevronDown className="w-3 h-3 text-gray-400 flex-shrink-0" /> : <ChevronRight className="w-3 h-3 text-gray-400 flex-shrink-0" />
+          expanded ? <ChevronDown className="w-3 h-3 text-mute flex-shrink-0" /> : <ChevronRight className="w-3 h-3 text-mute flex-shrink-0" />
         ) : (
           <span className="w-3 h-3 flex-shrink-0" />
         )}
@@ -108,7 +108,7 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
         <span className={`text-xs font-medium flex-1 ${isError ? "text-[var(--no-ink)]" : "text-gray-700"}`}>
           {event.event}
           {event.node_id && (
-            <span className="text-gray-400 font-normal ml-1">
+            <span className="text-mute font-normal ml-1">
               [{event.label || event.node_id}]
             </span>
           )}
@@ -125,7 +125,7 @@ function EventCard({ event, index }: { event: DebugEvent; index: number }) {
 
         {/* Duration if available */}
         {event.data?.duration_ms != null && (
-          <span className="text-[11px] text-gray-400 flex-shrink-0 flex items-center gap-0.5">
+          <span className="text-[11px] text-mute flex-shrink-0 flex items-center gap-0.5">
             <Clock className="w-2.5 h-2.5" />
             {Number(event.data.duration_ms) >= 1000 ? (Number(event.data.duration_ms) / 1000).toFixed(1) + "s" : Number(event.data.duration_ms).toFixed(0) + "ms"}
           </span>
@@ -191,7 +191,7 @@ function DataFlowView({ events }: { events: DebugEvent[] }) {
 
   const nodeIds = Object.keys(nodeFlows);
   if (nodeIds.length === 0) {
-    return <div className="text-xs text-gray-400 py-4 text-center">No node execution data yet.</div>;
+    return <div className="text-xs text-mute py-4 text-center">No node execution data yet.</div>;
   }
 
   return (
@@ -214,9 +214,9 @@ function DataFlowView({ events }: { events: DebugEvent[] }) {
                 <CheckCircle2 className="w-3.5 h-3.5 text-[var(--ok)]" />
               )}
               <span className="text-xs font-medium text-gray-700">{label}</span>
-              <span className="text-[11px] text-gray-400">({nid})</span>
+              <span className="text-[11px] text-mute">({nid})</span>
               {duration != null && (
-                <span className="text-[11px] text-gray-400 ml-auto flex items-center gap-0.5">
+                <span className="text-[11px] text-mute ml-auto flex items-center gap-0.5">
                   <Clock className="w-2.5 h-2.5" />
                   {Number(duration) >= 1000 ? (Number(duration) / 1000).toFixed(1) + "s" : Number(duration).toFixed(0) + "ms"}
                 </span>
@@ -230,7 +230,7 @@ function DataFlowView({ events }: { events: DebugEvent[] }) {
                 {flow.input?.data?.state ? (
                   <JsonBlock data={flow.input.data.state} maxHeight="max-h-32" />
                 ) : (
-                  <span className="text-[11px] text-gray-400">—</span>
+                  <span className="text-[11px] text-mute">—</span>
                 )}
               </div>
               <div className="p-2 bg-[var(--ok-bg)]">
@@ -238,7 +238,7 @@ function DataFlowView({ events }: { events: DebugEvent[] }) {
                 {flow.output?.data?.state ? (
                   <JsonBlock data={flow.output.data.state} maxHeight="max-h-32" />
                 ) : (
-                  <span className="text-[11px] text-gray-400">—</span>
+                  <span className="text-[11px] text-mute">—</span>
                 )}
               </div>
             </div>
@@ -307,7 +307,7 @@ export default function DebugPanel({ events, visible, onClose }: DebugPanelProps
             Nodes: {String(summaryEvent.data?.nodes_executed || 0)}
           </span>
           {!!summaryEvent.data?.execution_order && (
-            <span className="text-gray-400 truncate flex-1" title={String(summaryEvent.data.execution_order)}>
+            <span className="text-mute truncate flex-1" title={String(summaryEvent.data.execution_order)}>
               Flow: {Array.isArray(summaryEvent.data.execution_order) ? (summaryEvent.data.execution_order as string[]).join(" → ") : String(summaryEvent.data.execution_order)}
             </span>
           )}

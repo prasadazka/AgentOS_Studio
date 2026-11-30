@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Pencil, Play, Save } from "lucide-react";
+import { ArrowLeft, History, Pencil, Play, Save } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 interface WorkflowToolbarProps {
@@ -15,6 +15,8 @@ interface WorkflowToolbarProps {
   autoSave: boolean;
   onAutoSaveToggle: () => void;
   saveToast: "saved" | "off" | null;
+  /** Opens this workflow's past runs. */
+  onShowRuns?: () => void;
 }
 
 /** The builder's top bar: back, the workflow's name and save state, then Save and Run. */
@@ -28,6 +30,7 @@ export default function WorkflowToolbar({
   autoSave,
   onAutoSaveToggle,
   saveToast,
+  onShowRuns,
 }: WorkflowToolbarProps) {
   const [editing, setEditing] = useState(false);
 
@@ -115,6 +118,11 @@ export default function WorkflowToolbar({
         Auto-save
       </label>
 
+      {onShowRuns && (
+        <Button variant="ghost" size="sm" onClick={onShowRuns} icon={<History strokeWidth={1.5} />} aria-label="Runs">
+          <span className="max-sm:hidden">Runs</span>
+        </Button>
+      )}
       <Button
         variant="secondary"
         size="sm"

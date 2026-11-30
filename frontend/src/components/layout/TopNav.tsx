@@ -11,11 +11,13 @@ import {
   LayoutGrid,
   LogOut,
   Menu as MenuIcon,
+  Search,
   Workflow,
   Wrench,
 } from "lucide-react";
 import { SydiqaLogo } from "@/components/brand/SydiqaMark";
 import Menu from "@/components/ui/Menu";
+import { OPEN_SEARCH_EVENT } from "@/components/layout/CommandPalette";
 import { BRAND } from "@/lib/brand";
 import { clearDemoSession, getDemoSession } from "@/lib/demo-auth";
 import s from "./frame.module.css";
@@ -123,6 +125,16 @@ export default function TopNav() {
         </nav>
 
         <div className={s.end}>
+          <button
+            type="button"
+            className={s.search}
+            onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
+            aria-keyshortcuts="Control+K"
+          >
+            <Search strokeWidth={1.5} aria-hidden="true" />
+            <span className={s.searchText}>Search</span>
+            <kbd className={s.kbd} aria-hidden="true">Ctrl K</kbd>
+          </button>
           <div className={s.phoneOnly}>
             <Menu
               triggerClassName={`${s.trigger} ${s.menuTrigger}`}
@@ -146,12 +158,12 @@ export default function TopNav() {
 
           <Menu
             triggerClassName={s.trigger}
-            triggerLabel={`Account: ${account.name}`}
             trigger={
               <>
                 <span className={s.avatar} aria-hidden="true">
                   {account.initials}
                 </span>
+                <span className="sr-only">Account: </span>
                 <span className={s.name}>{account.name}</span>
                 <ChevronDown strokeWidth={1.5} aria-hidden="true" />
               </>

@@ -11,6 +11,7 @@ import Button from "@/components/ui/Button";
 import { Field, Textarea } from "@/components/ui/Field";
 import type { Status } from "@/components/ui/Display";
 import type { DebugEvent, RunNodeState, WorkflowNodeData } from "@/types";
+import { clock, detailFor, formatMs, orderSteps } from "./runSteps";
 
 /*
  * The run view: the run window on live run data, replacing the old run log
@@ -38,52 +39,6 @@ function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function formatMs(ms: number): string {
-  return ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
-}
-
-function clock(): string {
-  return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
-}
-
-/** The graph's steps in run order: from Start along the connections, then anything left by position. */
-function orderSteps(nodes: Node[], edges: Edge[]): Node[] {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const next = new Map<string, string[]>();
-  edges.forEach((e) => next.set(e.source, [...(next.get(e.source) ?? []), e.target]));
-  const starts = nodes.filter((n) => (n.data as WorkflowNodeData)?.type === "start" || n.type === "start");
-  const seen = new Set<string>();
-  const out: Node[] = [];
-  const queue = starts.map((n) => n.id);
-  while (queue.length) {
-    const id = queue.shift()!;
-    if (seen.has(id) || !byId.has(id)) continue;
-    seen.add(id);
-    out.push(byId.get(id)!);
-    (next.get(id) ?? []).forEach((t) => queue.push(t));
-  }
-  nodes
-    .filter((n) => !seen.has(n.id))
-    .sort((a, b) => (a.position?.x ?? 0) - (b.position?.x ?? 0))
-    .forEach((n) => out.push(n));
-  return out;
-}
-
-function detailFor(data: WorkflowNodeData): string | undefined {
-  switch (data.type) {
-    case "agent":
-      return data.agentName || undefined;
-    case "tool":
-      return data.toolName || undefined;
-    case "condition":
-      return data.expression || undefined;
-    case "approval":
-      return data.autoApprove ? "Approves itself" : "Waits for a person";
-    default:
-      return undefined;
-  }
 }
 
 function StepOutput({ name, state }: { name: string; state: RunNodeState }) {

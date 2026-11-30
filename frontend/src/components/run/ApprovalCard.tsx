@@ -3,7 +3,8 @@
 import Button from "@/components/ui/Button";
 import s from "./run.module.css";
 
-export type ApprovalState = "waiting" | "approved" | "rejected";
+/** "expired": nobody decided before the approval step timed out. */
+export type ApprovalState = "waiting" | "approved" | "rejected" | "expired";
 
 /**
  * What a person is being asked to approve: the question, the facts behind it,
@@ -47,7 +48,9 @@ export default function ApprovalCard({
       ? `Approved${decidedAt ? ` at ${decidedAt}` : ""}`
       : state === "rejected"
         ? `Rejected${decidedAt ? ` at ${decidedAt}` : ""}`
-        : "Waiting for you";
+        : state === "expired"
+          ? "Timed out"
+          : "Waiting for you";
 
   return (
     <section className={`${s.approval} ${className ?? ""}`} data-state={state} aria-label="Approval request">
@@ -91,6 +94,8 @@ export default function ApprovalCard({
             Approve
           </Button>
         </div>
+      ) : state === "expired" ? (
+        <p className={s.askDone}>No decision came within the time allowed, so the run stopped here.</p>
       ) : state !== "waiting" ? (
         <p className={s.askDone}>The decision is saved with the run.</p>
       ) : null}

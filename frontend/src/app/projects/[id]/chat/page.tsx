@@ -177,7 +177,7 @@ export default function ProjectChatPage() {
   if (initializing) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="text-sm text-gray-400">Loading project...</div>
+        <div className="text-sm text-mute">Loading project...</div>
       </div>
     );
   }

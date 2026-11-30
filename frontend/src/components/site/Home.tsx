@@ -6,6 +6,7 @@ import s from "./home.module.css";
 import { BOOK_DEMO_HREF, SIGN_IN_HREF } from "./links";
 import { Rules, SydiqaMark, prefersReducedMotion } from "./parts";
 import WhatItIs from "./WhatItIs";
+import Facts from "./Facts";
 import HowItWorks from "./HowItWorks";
 import RunDemo from "./RunDemo";
 import Inside from "./Inside";
@@ -285,6 +286,7 @@ export default function Home() {
         </section>
 
         <WhatItIs />
+        <Facts />
         <HowItWorks />
 
         <section

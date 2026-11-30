@@ -222,11 +222,11 @@ export default function ProjectFilesPanel({ projectId }: { projectId: string }) 
 
           {/* File tree */}
           {loading && files.length === 0 ? (
-            <div className="text-xs text-gray-400 text-center py-6">
+            <div className="text-xs text-mute text-center py-6">
               Loading files...
             </div>
           ) : visibleFiles.length === 0 ? (
-            <div className="py-6 text-center text-xs text-gray-400">
+            <div className="py-6 text-center text-xs text-mute">
               {tab === "uploaded" ? "No uploaded files yet" : "No generated files yet"}
             </div>
           ) : (
@@ -282,9 +282,9 @@ function FolderTreeNode({
           onClick={() => setOpen(!open)}
         >
           {open ? (
-            <ChevronDown className="w-3 h-3 text-gray-400 flex-shrink-0" />
+            <ChevronDown className="w-3 h-3 text-mute flex-shrink-0" />
           ) : (
-            <ChevronRight className="w-3 h-3 text-gray-400 flex-shrink-0" />
+            <ChevronRight className="w-3 h-3 text-mute flex-shrink-0" />
           )}
           <FolderOpen className="w-3.5 h-3.5 text-ink-2 flex-shrink-0" />
           <span className="font-medium truncate">{node.name}</span>
@@ -350,7 +350,7 @@ function FileRow({
       <Icon
         className={cn(
           "w-3.5 h-3.5 flex-shrink-0",
-          file.source === "generated" ? "text-ink-2" : "text-gray-400"
+          file.source === "generated" ? "text-ink-2" : "text-mute"
         )}
       />
       <div className="flex-1 min-w-0">
@@ -360,20 +360,20 @@ function FileRow({
             <Sparkles className="w-2.5 h-2.5 text-ink-2 flex-shrink-0" />
           )}
         </div>
-        <span className="text-[11px] text-gray-400">
+        <span className="text-[11px] text-mute">
           {formatSize(file.file_size)}
         </span>
       </div>
       <button
         onClick={handleDownload}
-        className="hidden group-hover:flex p-1 text-gray-400 hover:text-primary-600 rounded transition-colors"
+        className="hidden group-hover:flex p-1 text-mute hover:text-primary-600 rounded transition-colors"
         title="Download"
       >
         <Download className="w-3.5 h-3.5" />
       </button>
       <button
         onClick={() => onDelete(file)}
-        className="hidden group-hover:flex p-1 text-gray-400 hover:text-[var(--no-ink)] rounded transition-colors"
+        className="hidden group-hover:flex p-1 text-mute hover:text-[var(--no-ink)] rounded transition-colors"
         title="Delete"
       >
         <Trash2 className="w-3.5 h-3.5" />

@@ -143,7 +143,7 @@ export default function ChartRenderer({ json }: { json: string }) {
 
   if (!chart.data || !Array.isArray(chart.data) || chart.data.length === 0) {
     return (
-      <div className="text-xs text-gray-400 bg-gray-50 rounded-lg p-3">
+      <div className="text-xs text-mute bg-gray-50 rounded-lg p-3">
         No chart data
       </div>
     );
@@ -295,14 +295,14 @@ export default function ChartRenderer({ json }: { json: string }) {
         <div className="flex items-center gap-1">
           <button
             onClick={handleDownload}
-            className="p-1 text-gray-400 hover:text-gray-600 rounded transition-colors"
+            className="p-1 text-mute hover:text-gray-600 rounded transition-colors"
             title="Download as PNG"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="p-1 text-gray-400 hover:text-gray-600 rounded transition-colors"
+            className="p-1 text-mute hover:text-gray-600 rounded transition-colors"
             title={expanded ? "Minimize" : "Expand"}
           >
             {expanded ? (

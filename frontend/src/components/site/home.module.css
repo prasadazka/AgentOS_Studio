@@ -135,8 +135,8 @@
   letter-spacing: -0.02em;
 }
 .brand svg {
-  width: 22px;
-  height: 22px;
+  width: auto;
+  height: 24px;
 }
 .links {
   display: flex;
@@ -427,6 +427,82 @@
   }
 }
 
+/* ---------------- the product in numbers ---------------- */
+.facts {
+  position: relative;
+  border-top: 1px solid var(--rule);
+}
+.factGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fact {
+  position: relative;
+  padding: clamp(40px, 5vw, 72px) clamp(20px, 2.6vw, 40px) clamp(44px, 5.4vw, 80px);
+  border-right: 1px solid var(--rule);
+}
+.fact:first-child {
+  padding-left: 0;
+}
+.fact:last-child {
+  border-right: 0;
+}
+.fact:not(:last-child)::after {
+  content: "+";
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  color: rgba(14, 15, 18, 0.35);
+  font: 300 15px/11px var(--sans);
+  text-align: center;
+}
+.factLabel {
+  display: block;
+  color: var(--mute);
+}
+.factNum {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0 16px;
+  font: 300 clamp(80px, 10vw, 168px) / 0.84 var(--sans);
+  letter-spacing: -0.06em;
+  color: var(--ink);
+}
+.factPre {
+  padding-top: 0.1em;
+  font: 500 11px/16px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.factBody {
+  display: block;
+  max-width: 30ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+@media (max-width: 900px) {
+  .factGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fact,
+  .fact:first-child {
+    padding: 36px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .fact:last-child {
+    border-bottom: 0;
+  }
+  .fact::after {
+    display: none;
+  }
+}
+
 /* ---------------- 2. how it works: sticky text-plus-media rows ---------------- */
 .how {
   position: relative;
@@ -681,6 +757,60 @@
     transform: none;
     opacity: 1;
   }
+}
+
+/* a recording of the real app, framed */
+.clip {
+  width: 100%;
+  margin: 0;
+}
+.clipFrame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rule-2);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 30px 60px -34px rgba(14, 15, 18, 0.45);
+}
+.clipMedia {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1280 / 760;
+  object-fit: cover;
+}
+/* phones get the closer 4:3 cut (AppClip's PHONE_QUERY) */
+@media (max-width: 640px) {
+  .clipMedia {
+    aspect-ratio: 4 / 3;
+  }
+}
+.clipToggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--rule-2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  cursor: pointer;
+}
+.clipToggle svg {
+  width: 14px;
+  height: 14px;
+}
+.clipToggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.clipCaption {
+  display: block;
+  margin-top: 12px;
+  color: var(--mute);
 }
 
 /* run: the agent's log */

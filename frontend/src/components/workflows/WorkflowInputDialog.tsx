@@ -217,11 +217,11 @@ export default function WorkflowInputDialog({ workflowId, workflowName, fields, 
                         className="w-full flex items-center gap-3 px-3 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-primary-400 hover:bg-gray-50 transition-colors group"
                       >
                         <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-primary-50">
-                          <Upload className="w-4 h-4 text-gray-400 group-hover:text-primary-500" />
+                          <Upload className="w-4 h-4 text-mute group-hover:text-primary-500" />
                         </div>
                         <div className="text-left">
                           <p className="text-xs font-medium text-gray-600 group-hover:text-primary-600">Browse files</p>
-                          <p className="text-[11px] text-gray-400">{field.placeholder || "TXT, CSV, JSON, PDF, XLSX..."}</p>
+                          <p className="text-[11px] text-mute">{field.placeholder || "TXT, CSV, JSON, PDF, XLSX..."}</p>
                         </div>
                       </button>
                     )}

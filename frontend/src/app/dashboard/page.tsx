@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bot, FolderOpen, LayoutList, MessageSquare, Plus, Wrench } from "lucide-react";
+import { ArrowRight, Bot, FolderOpen, LayoutList, MessageSquare, Plus, Workflow as WorkflowIcon, Wrench, X } from "lucide-react";
 import StatCard from "@/components/dashboard/StatCard";
 import WorkflowActivityChart, {
   type ActivityPoint,
 } from "@/components/dashboard/WorkflowActivityChart";
 import Button from "@/components/ui/Button";
-import { Card, EmptyState, ErrorState, PageBody, PageHeader, Skeleton } from "@/components/ui/Display";
+import { Card, EmptyState, ErrorState, PageBody, PageHeader, Skeleton, StatusPill } from "@/components/ui/Display";
+import { approvalOpen, dateTime } from "@/components/workflows/runSteps";
 import { api } from "@/lib/api";
 import type { Agent, Project, Stats, Workflow, WorkflowRun } from "@/types";
 
@@ -63,6 +64,17 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<ActivityPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  // Runs paused for a person, from the runs this page already loads.
+  const [waiting, setWaiting] = useState<{ runId: string; workflowId: string; workflow: string; started: string }[]>([]);
+  // The getting-started guide, until it's dismissed on this browser.
+  const [guideHidden, setGuideHidden] = useState(true);
+  useEffect(() => {
+    try {
+      setGuideHidden(localStorage.getItem("sydiqa.guide-dismissed") === "1");
+    } catch {
+      setGuideHidden(false);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,6 +109,19 @@ export default function Dashboard() {
           ).length
         );
         setActivity(bucketRunsByDay(runLists.flat()));
+        const names = new Map(workflowsData.workflows.map((w) => [w.id, w.name]));
+        setWaiting(
+          runLists
+            .flat()
+            .filter((r) => approvalOpen(r))
+            .sort((a, b) => (b.started_at || "").localeCompare(a.started_at || ""))
+            .map((r) => ({
+              runId: r.id,
+              workflowId: r.workflow_id,
+              workflow: names.get(r.workflow_id) || "Workflow",
+              started: r.started_at,
+            }))
+        );
       } catch (e) {
         console.error("Failed to load dashboard:", e);
         if (!cancelled) {
@@ -148,6 +173,48 @@ export default function Dashboard() {
         />
       )}
 
+      {!loading && !failed && !guideHidden && stats && stats.total_projects === 0 && stats.total_workflows === 0 && (
+        <section aria-labelledby="guide-title" className="mb-4 rounded-xl border border-rule bg-surface p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 id="guide-title" className="text-[16px] font-medium leading-6 text-ink">Get started</h2>
+              <p className="text-[14px] leading-5 text-mute">Three steps to a first run that stops for your approval.</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Hide the getting-started guide"
+              onClick={() => {
+                setGuideHidden(true);
+                try {
+                  localStorage.setItem("sydiqa.guide-dismissed", "1");
+                } catch {
+                  // storage blocked: hidden until the next visit
+                }
+              }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+          </div>
+          <ol className="mt-4 grid gap-3 md:grid-cols-3">
+            {[
+              { n: "01", title: "Add your files", body: "Create a project and upload the records you work with.", href: "/projects/new", cta: "New project" },
+              { n: "02", title: "Lay out a workflow", body: "Start from a template, or place agents and an approval step on the canvas.", href: "/workflows/new", cta: "New workflow" },
+              { n: "03", title: "Run it and decide", body: "The run stops at the approval step and waits for you.", href: "/workflows", cta: "Workflows" },
+            ].map((step) => (
+              <li key={step.n} className="flex flex-col rounded-lg bg-paper-2 p-4">
+                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-mute">{step.n}</span>
+                <span className="mt-2 text-[15px] font-medium text-ink">{step.title}</span>
+                <span className="mt-1 text-[13px] leading-[18px] text-ink-2">{step.body}</span>
+                <Button variant="ghost" size="sm" href={step.href} icon={<ArrowRight strokeWidth={1.5} />} className="-ml-3 mt-3 self-start">
+                  {step.cta}
+                </Button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Projects"
@@ -184,8 +251,37 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card title="Workflow runs" description="Runs started in the last seven days.">
-          <WorkflowActivityChart data={activity} loading={loading} />
+        <Card
+          title="Waiting for approval"
+          description="Runs paused at an approval step until a person decides."
+          bodyClassName="!pt-2 !pb-2"
+        >
+          {loading ? (
+            <div className="grid gap-2 py-2" aria-label="Loading">
+              <Skeleton height={44} radius={8} />
+              <Skeleton height={44} radius={8} />
+            </div>
+          ) : waiting.length === 0 ? (
+            <p className="py-6 text-center text-[14px] text-ink-2">No runs are waiting for a person.</p>
+          ) : (
+            <ul className="flex flex-col">
+              {waiting.slice(0, 6).map((w) => (
+                <li key={w.runId} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule py-2.5 last:border-b-0">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--step-approval)] text-ink-2" aria-hidden="true">
+                    <WorkflowIcon className="h-4 w-4" strokeWidth={1.5} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-medium leading-5 text-ink">{w.workflow}</span>
+                    <span className="block font-mono text-[12px] leading-4 text-mute tabular">Started {dateTime(w.started)}</span>
+                  </span>
+                  <StatusPill status="waiting">Waiting</StatusPill>
+                  <Button variant="secondary" size="sm" href={`/workflows/${w.workflowId}?run=${w.runId}`} aria-label={`Review the run of ${w.workflow}`}>
+                    Review
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
 
         <Card
@@ -262,6 +358,10 @@ export default function Dashboard() {
           )}
         </Card>
       </div>
+
+      <Card title="Workflow runs" description="Runs started in the last seven days." className="mt-4">
+        <WorkflowActivityChart data={activity} loading={loading} />
+      </Card>
     </PageBody>
   );
 }

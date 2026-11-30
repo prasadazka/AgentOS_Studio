@@ -140,7 +140,7 @@ export default function MessageBubble({ message, onApprove, onDeny }: MessageBub
 
         {/* Latency */}
         {!isUser && !message.isStreaming && message.latencyMs != null && (
-          <div className="flex items-center gap-1 mt-1 ml-1 text-[11px] text-gray-400">
+          <div className="flex items-center gap-1 mt-1 ml-1 text-[11px] text-mute">
             <Clock className="w-3 h-3" />
             {(message.latencyMs / 1000).toFixed(1)}s
           </div>
@@ -247,9 +247,9 @@ function ToolCallBadge({
           <span className="ml-auto text-[var(--success)]">done</span>
         )}
         {expanded ? (
-          <ChevronDown className="w-3 h-3 text-gray-400" />
+          <ChevronDown className="w-3 h-3 text-mute" />
         ) : (
-          <ChevronRight className="w-3 h-3 text-gray-400" />
+          <ChevronRight className="w-3 h-3 text-mute" />
         )}
       </button>
 

@@ -380,7 +380,7 @@ export default function AgentDetailPage() {
       {editing ? (
         <div className="mt-3 rounded-lg border border-gray-200">
           <div className="relative border-b border-gray-200">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
             <input
               type="text"
               placeholder="Search tools..."
@@ -392,7 +392,7 @@ export default function AgentDetailPage() {
           <div className="max-h-64 space-y-2 overflow-y-auto p-2">
             {Object.entries(toolsByCategory).map(([cat, tools]) => (
               <div key={cat}>
-                <div className="px-1.5 py-1 text-[11px] font-medium font-mono uppercase tracking-[0.08em] text-gray-400">
+                <div className="px-1.5 py-1 text-[11px] font-medium font-mono uppercase tracking-[0.08em] text-mute">
                   {cat}
                 </div>
                 <div className="space-y-0.5">
@@ -418,7 +418,7 @@ export default function AgentDetailPage() {
               </div>
             ))}
             {filteredTools.length === 0 && (
-              <div className="py-4 text-center text-xs text-gray-400">
+              <div className="py-4 text-center text-xs text-mute">
                 No tools match &quot;{toolSearch}&quot;
               </div>
             )}
@@ -435,7 +435,7 @@ export default function AgentDetailPage() {
             </span>
           ))}
           {agent.tools.length === 0 && (
-            <span className="text-[13px] text-gray-400">
+            <span className="text-[13px] text-mute">
               No tools configured
             </span>
           )}
@@ -498,7 +498,7 @@ export default function AgentDetailPage() {
                 type="button"
                 onClick={() => deleteFile(f.filename)}
                 aria-label={`Delete ${f.filename}`}
-                className="rounded p-1 text-gray-400 opacity-0 transition-all hover:bg-[var(--no-bg)] hover:text-danger group-hover:opacity-100"
+                className="rounded p-1 text-mute opacity-0 transition-all hover:bg-[var(--no-bg)] hover:text-danger group-hover:opacity-100"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

@@ -153,9 +153,9 @@ export default function FileUpload({
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <Upload className="w-8 h-8 text-gray-400" />
+            <Upload className="w-8 h-8 text-mute" />
             <p className="text-sm text-gray-600">Drop files here or click to upload</p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-mute">
               TXT, CSV, JSON, PDF, XLSX, MD and more · Large files supported
             </p>
           </div>
@@ -170,15 +170,15 @@ export default function FileUpload({
               key={f.id}
               className="flex items-center gap-3 px-3 py-2 bg-white border border-rule rounded-lg"
             >
-              <FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <FileText className="w-4 h-4 text-mute flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-gray-800 truncate">{f.filename}</p>
-                <p className="text-xs text-gray-400">{formatBytes(f.file_size)}</p>
+                <p className="text-xs text-mute">{formatBytes(f.file_size)}</p>
               </div>
               {f.status === "processing" && (
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <Loader2 className="w-3.5 h-3.5 text-primary-500 animate-spin" />
-                  <span className="text-[11px] text-gray-400">Embedding…</span>
+                  <span className="text-[11px] text-mute">Embedding…</span>
                 </div>
               )}
               {f.status === "ready" && (
@@ -191,7 +191,7 @@ export default function FileUpload({
                 type="button"
                 title={`Delete ${f.filename}`}
                 onClick={() => handleDelete(f.id)}
-                className="p-1 text-gray-400 hover:text-[var(--no-ink)] transition-colors"
+                className="p-1 text-mute hover:text-[var(--no-ink)] transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

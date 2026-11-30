@@ -58,7 +58,7 @@ function InputFieldBuilder({
       </div>
 
       {fields.length === 0 && (
-        <div className="text-[11px] text-gray-400 italic py-2 text-center border border-dashed border-gray-200 rounded-md">
+        <div className="text-[11px] text-mute italic py-2 text-center border border-dashed border-gray-200 rounded-md">
           No input fields. Add fields to collect data when running.
         </div>
       )}
@@ -70,7 +70,7 @@ function InputFieldBuilder({
               <GripVertical className="w-3 h-3 text-gray-300" />
               <span className="text-[11px] font-medium text-gray-500">Field {i + 1}</span>
             </div>
-            <button type="button" title="Remove field" onClick={() => removeField(i)} className="p-0.5 text-gray-400 hover:text-[var(--no-ink)]">
+            <button type="button" title="Remove field" onClick={() => removeField(i)} className="p-0.5 text-mute hover:text-[var(--no-ink)]">
               <Trash2 className="w-3 h-3" />
             </button>
           </div>
@@ -234,7 +234,7 @@ function AgentConfig({
           ))}
         </select>
         {selectedAgent && (
-          <p className="text-[11px] text-gray-400 mt-0.5">Override any setting below per-node</p>
+          <p className="text-[11px] text-mute mt-0.5">Override any setting below per-node</p>
         )}
         {!selectedAgent && hasInlineConfig && (
           <p className="text-[11px] text-ink-2 mt-0.5">Using inline config from template. Select a base agent to inherit its defaults.</p>
@@ -276,7 +276,7 @@ function AgentConfig({
       {showConfig && (
         <div>
           <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">
-            Temperature <span className="text-gray-400 normal-case font-normal">({currentTemp})</span>
+            Temperature <span className="text-mute normal-case font-normal">({currentTemp})</span>
           </label>
           <input
             type="range"
@@ -286,9 +286,9 @@ function AgentConfig({
             step={0.1}
             value={currentTemp}
             onChange={(e) => onUpdate(nodeId, { agentTemperature: parseFloat(e.target.value) })}
-            className="mt-1 w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500"
+            className="mt-1 w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-ink"
           />
-          <div className="flex justify-between text-[11px] text-gray-400 mt-0.5">
+          <div className="flex justify-between text-[11px] text-mute mt-0.5">
             <span>Precise (0)</span>
             <span>Creative (2)</span>
           </div>
@@ -299,7 +299,7 @@ function AgentConfig({
       {showConfig && (
         <div>
           <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Instructions</label>
-          <p className="text-[11px] text-gray-400 mt-0.5 mb-1">
+          <p className="text-[11px] text-mute mt-0.5 mb-1">
             Drag tools from below into the prompt to insert <code className="bg-gray-100 px-0.5 rounded font-mono">{"{{tool:name}}"}</code> variables
           </p>
           <textarea
@@ -344,10 +344,10 @@ function AgentConfig({
           </div>
 
           {activeTools.length === 0 ? (
-            <div className="text-[11px] text-gray-400 italic py-1">No tools assigned</div>
+            <div className="text-[11px] text-mute italic py-1">No tools assigned</div>
           ) : (
             <div className="space-y-1">
-              <p className="text-[11px] text-gray-400">Drag a tool into the prompt to reference it</p>
+              <p className="text-[11px] text-mute">Drag a tool into the prompt to reference it</p>
               {activeTools.map((toolName) => {
                 const isDefault = agentDefaultTools.includes(toolName);
                 return (
@@ -373,7 +373,7 @@ function AgentConfig({
                         type="button"
                         title="Remove tool"
                         onClick={() => removeTool(toolName)}
-                        className="p-0.5 text-gray-400 hover:text-[var(--no-ink)]"
+                        className="p-0.5 text-mute hover:text-[var(--no-ink)]"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -388,7 +388,7 @@ function AgentConfig({
           {showToolPicker && (
             <div className="mt-2 border border-gray-200 rounded-md bg-white overflow-hidden">
               <div className="relative">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
+                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-mute" />
                 <input
                   type="text"
                   value={toolSearch}
@@ -400,7 +400,7 @@ function AgentConfig({
               </div>
               <div className="max-h-32 overflow-y-auto">
                 {availableTools.length === 0 ? (
-                  <div className="text-[11px] text-gray-400 p-2 text-center">No tools found</div>
+                  <div className="text-[11px] text-mute p-2 text-center">No tools found</div>
                 ) : (
                   availableTools.slice(0, 20).map((t) => (
                     <button
@@ -412,7 +412,7 @@ function AgentConfig({
                       <Wrench className="w-3 h-3 text-ink-2 flex-shrink-0" />
                       <div>
                         <div className="text-[11px] text-gray-700">{t.name}</div>
-                        <div className="text-[11px] text-gray-400">{t.category}</div>
+                        <div className="text-[11px] text-mute">{t.category}</div>
                       </div>
                     </button>
                   ))
@@ -495,7 +495,7 @@ function ToolConfig({
 
       {/* Loading state */}
       {loading && (
-        <div className="flex items-center gap-1.5 text-[11px] text-gray-400 py-1">
+        <div className="flex items-center gap-1.5 text-[11px] text-mute py-1">
           <Loader2 className="w-3 h-3 animate-spin" /> Loading parameters...
         </div>
       )}
@@ -508,7 +508,7 @@ function ToolConfig({
             <button
               type="button"
               onClick={() => setShowRawJson(!showRawJson)}
-              className="text-[11px] text-gray-400 hover:text-gray-600 underline"
+              className="text-[11px] text-mute hover:text-gray-600 underline"
             >
               {showRawJson ? "Form view" : "JSON view"}
             </button>
@@ -556,7 +556,7 @@ function ToolConfig({
                     <label className="flex items-center gap-1 text-[11px] font-medium text-gray-600">
                       {pName}
                       {isRequired && <span className="text-[var(--no-ink)]">*</span>}
-                      <span className="text-gray-400 font-normal">({pSchema.type})</span>
+                      <span className="text-mute font-normal">({pSchema.type})</span>
                     </label>
 
                     {pSchema.type === "boolean" ? (
@@ -605,7 +605,7 @@ function ToolConfig({
 
       {/* No params detected */}
       {data.toolName && !loading && paramNames.length === 0 && schema && (
-        <div className="text-[11px] text-gray-400 italic py-1">No parameters required.</div>
+        <div className="text-[11px] text-mute italic py-1">No parameters required.</div>
       )}
 
       {/* Fallback if schema failed to load */}

@@ -42,7 +42,7 @@ export default function SessionSidebar({
             onClick={onClearAll}
             title="Clear all history"
             aria-label="Clear all chat history"
-            className="rounded p-1 text-gray-400 transition-colors hover:bg-[var(--no-bg)] hover:text-danger"
+            className="rounded p-1 text-mute transition-colors hover:bg-[var(--no-bg)] hover:text-danger"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -51,7 +51,7 @@ export default function SessionSidebar({
 
       <div className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
         {sessions.length === 0 ? (
-          <p className="py-4 text-center text-xs text-gray-400">
+          <p className="py-4 text-center text-xs text-mute">
             No chat sessions yet
           </p>
         ) : (
@@ -124,7 +124,7 @@ function SessionItem({
         <button onClick={handleSave} className="p-0.5 text-[var(--ok)] hover:text-[var(--ok-ink)]">
           <Check className="w-3.5 h-3.5" />
         </button>
-        <button onClick={handleCancel} className="p-0.5 text-gray-400 hover:text-gray-600">
+        <button onClick={handleCancel} className="p-0.5 text-mute hover:text-gray-600">
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -149,7 +149,7 @@ function SessionItem({
             setDraft(session.title);
             setEditing(true);
           }}
-          className="p-0.5 text-gray-400 hover:text-primary-600"
+          className="p-0.5 text-mute hover:text-primary-600"
           title="Rename"
         >
           <Pencil className="w-3 h-3" />
@@ -159,7 +159,7 @@ function SessionItem({
             e.stopPropagation();
             onDelete(session.id);
           }}
-          className="p-0.5 text-gray-400 hover:text-[var(--no-ink)]"
+          className="p-0.5 text-mute hover:text-[var(--no-ink)]"
           title="Delete"
         >
           <Trash2 className="w-3 h-3" />

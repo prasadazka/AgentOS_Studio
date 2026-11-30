@@ -12,11 +12,32 @@ import NodePalette from "@/components/workflows/NodePalette";
 import NodeConfigPanel from "@/components/workflows/NodeConfigPanel";
 import WorkflowToolbar from "@/components/workflows/WorkflowToolbar";
 import RunPanel from "@/components/workflows/RunPanel";
+import RunHistory from "@/components/workflows/RunHistory";
 import WorkflowInputDialog from "@/components/workflows/WorkflowInputDialog";
 import DebugPanel from "@/components/workflows/DebugPanel";
 import Button from "@/components/ui/Button";
 import { ErrorState, Skeleton } from "@/components/ui/Display";
 import { ToastView } from "@/components/ui/Toast";
+
+/**
+ * The graph as stored: without the canvas's own selection and drag flags, so a
+ * workflow never reopens with a step looking selected.
+ */
+function storedGraph(nodes: Node[], edges: Edge[]): { nodes: Node[]; edges: Edge[] } {
+  return {
+    nodes: nodes.map((n) => {
+      const c = { ...n };
+      delete c.selected;
+      delete c.dragging;
+      return c;
+    }),
+    edges: edges.map((e) => {
+      const c = { ...e };
+      delete c.selected;
+      return c;
+    }),
+  };
+}
 
 export default function WorkflowEditorPage() {
   const params = useParams();
@@ -43,6 +64,17 @@ export default function WorkflowEditorPage() {
   // Input dialog state
   const [showInputDialog, setShowInputDialog] = useState(false);
 
+  // Past runs (opened from the toolbar, or with ?run=<id> in the address)
+  const [showRuns, setShowRuns] = useState(false);
+  const [initialRunId, setInitialRunId] = useState<string | null>(null);
+  useEffect(() => {
+    const runId = new URLSearchParams(window.location.search).get("run");
+    if (runId) {
+      setInitialRunId(runId);
+      setShowRuns(true);
+    }
+  }, []);
+
   // Debug state
   const [debugEvents, setDebugEvents] = useState<DebugEvent[]>([]);
   const [showDebug, setShowDebug] = useState(false);
@@ -61,10 +93,11 @@ export default function WorkflowEditorPage() {
   useEffect(() => {
     async function load() {
       try {
-        const wf = await api<Workflow>(`/api/workflows/${wid}`);
+        const loaded = await api<Workflow>(`/api/workflows/${wid}`);
+        const wf = { ...loaded, graph_json: storedGraph(loaded.graph_json?.nodes || [], loaded.graph_json?.edges || []) };
         setWorkflow(wf);
-        nodesRef.current = wf.graph_json?.nodes || [];
-        edgesRef.current = wf.graph_json?.edges || [];
+        nodesRef.current = wf.graph_json.nodes;
+        edgesRef.current = wf.graph_json.edges;
         setCanvasNodes(nodesRef.current);
       } catch (e) {
         console.error("Failed to load workflow:", e);
@@ -130,7 +163,7 @@ export default function WorkflowEditorPage() {
           api<Workflow>(`/api/workflows/${wid}`, {
             method: "PUT",
             body: JSON.stringify({
-              graph_json: { nodes: nodesRef.current, edges: edgesRef.current },
+              graph_json: storedGraph(nodesRef.current, edgesRef.current),
             }),
           })
             .then((updated) => {
@@ -170,7 +203,7 @@ export default function WorkflowEditorPage() {
           api<Workflow>(`/api/workflows/${wid}`, {
             method: "PUT",
             body: JSON.stringify({
-              graph_json: { nodes: nodesRef.current, edges: edgesRef.current },
+              graph_json: storedGraph(nodesRef.current, edgesRef.current),
             }),
           })
             .then((updated) => { setWorkflow(updated); showToast("saved"); })
@@ -191,10 +224,7 @@ export default function WorkflowEditorPage() {
         body: JSON.stringify({
           name: workflow.name,
           description: workflow.description,
-          graph_json: {
-            nodes: nodesRef.current,
-            edges: edgesRef.current,
-          },
+          graph_json: storedGraph(nodesRef.current, edgesRef.current),
         }),
       });
       setWorkflow(updated);
@@ -422,6 +452,7 @@ export default function WorkflowEditorPage() {
           autoSave={autoSave}
           onAutoSaveToggle={handleAutoSaveToggle}
           saveToast={saveToast}
+          onShowRuns={() => setShowRuns(true)}
         />
 
         <div className="flex flex-1 overflow-hidden relative">
@@ -474,6 +505,16 @@ export default function WorkflowEditorPage() {
             />
           )}
         </div>
+
+        <RunHistory
+          open={showRuns}
+          onClose={() => setShowRuns(false)}
+          workflowId={wid}
+          workflowName={workflow.name}
+          nodes={nodesRef.current}
+          edges={edgesRef.current}
+          initialRunId={initialRunId}
+        />
 
         {/* Workflow Input Dialog */}
         {showInputDialog && (

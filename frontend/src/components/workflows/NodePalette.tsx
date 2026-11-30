@@ -132,7 +132,6 @@ export default function NodePalette({ nodes = [] }: NodePaletteProps) {
                     onDragStart={(e) => onDragStart(e, node.type)}
                     onClick={() => add(node.type)}
                     disabled={disabled}
-                    aria-label={`Add ${node.label} step${reason ? ` (${reason})` : ""}`}
                     title={reason || `Drag onto the canvas, or select to add`}
                     className={`flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors duration-[120ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
                       disabled
@@ -147,7 +146,10 @@ export default function NodePalette({ nodes = [] }: NodePaletteProps) {
                       <Icon className="h-4 w-4" strokeWidth={1.5} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[14px] font-medium leading-5 text-ink">{node.label}</span>
+                      <span className="block text-[14px] font-medium leading-5 text-ink">
+                        <span className="sr-only">Add </span>
+                        {node.label}
+                      </span>
                       <span className="block text-[12px] leading-4 text-mute">{reason || node.description}</span>
                     </span>
                   </button>
