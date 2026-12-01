@@ -1,12 +1,14 @@
 name: Deploy Sydiqa (sydiqa.com)
 
-# A full copy of the app for sydiqa.com. It runs only for pushes to the `sydiqa`
-# branch and deploys to its own Cloud Run services, image names, database and
-# bucket. The existing app (deploy.yml, from main) is not touched.
+# The Sydiqa UI for sydiqa.com. It runs only for pushes to the `sydiqa` branch
+# and deploys one Cloud Run service, sydiqa-frontend, with its own image name.
+# It uses the existing backend (agentos-backend, deployed from main by
+# deploy.yml), so the data is shared with the existing app. Nothing that
+# deploy.yml manages is changed here.
 #
-# Before the first push, these must exist (see the hosting steps):
-#   - secret    sydiqa-database-url    (a new database on agentos-studio-db)
-#   - bucket    agentos-496704-sydiqa-data
+# For the sydiqa.com domain to call the backend, the backend's ALLOWED_ORIGINS
+# must include https://sydiqa.com and https://www.sydiqa.com (set in deploy.yml
+# on main). The service's own *.run.app address works without it.
 
 on:
   push:
@@ -20,23 +22,14 @@ env:
   PROJECT_ID: agentos-496704
   REGION: us-central1
   AR_REPO: agentos
-  BACKEND_SERVICE: sydiqa-backend
+  BACKEND_SERVICE: agentos-backend
   FRONTEND_SERVICE: sydiqa-frontend
-  BACKEND_IMAGE: sydiqa-backend
   FRONTEND_IMAGE: sydiqa-frontend
-  DATA_BUCKET: agentos-496704-sydiqa-data
-  DB_SECRET: sydiqa-database-url
-  SQL_INSTANCE: agentos-496704:us-central1:agentos-studio-db
 
 jobs:
-  # --------------------------------------------------------------------
-  # Build + deploy backend
-  # --------------------------------------------------------------------
-  backend:
+  frontend:
     if: github.ref == 'refs/heads/sydiqa'
     runs-on: ubuntu-latest
-    outputs:
-      url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,71 +42,23 @@ jobs:
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
 
-      - name: Build & push backend image
+      - name: Find the existing backend
+        id: backend_url
         run: |
-          IMAGE="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.BACKEND_IMAGE }}"
-          docker build -f backend/Dockerfile -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
-          docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:latest"
-
-      - id: deploy
-        name: Deploy backend to Cloud Run
-        run: |
-          # An env file, because ALLOWED_ORIGINS holds a comma
-          cat > backend-env.yaml <<'EOF'
-          AGENTOS_PROJECTS_DIR: /mnt/data/projects
-          AGENTOS_AGENT_UPLOADS_DIR: /mnt/data/agent_uploads
-          AGENTOS_AGENT_CONFIGS_DIR: /mnt/data/configs/agents
-          AGENTOS_WORKFLOW_UPLOADS_DIR: /mnt/data/workflow_uploads
-          AGENTOS_WORKFLOW_OUTPUTS_DIR: /mnt/data/workflow_outputs
-          ALLOWED_ORIGINS: "https://sydiqa.com,https://www.sydiqa.com"
-          EOF
-          gcloud run deploy ${{ env.BACKEND_SERVICE }} \
-            --image=${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.BACKEND_IMAGE }}:${{ github.sha }} \
-            --region=${{ env.REGION }} \
-            --platform=managed \
-            --execution-environment=gen2 \
-            --allow-unauthenticated \
-            --port=8080 \
-            --cpu=2 \
-            --memory=2Gi \
-            --timeout=300 \
-            --min-instances=0 \
-            --max-instances=10 \
-            --set-secrets=OPENAI_API_KEY=openai-api-key:latest,GOOGLE_API_KEY=google-api-key:latest,DATABASE_URL=${{ env.DB_SECRET }}:latest \
-            --env-vars-file=backend-env.yaml \
-            --add-volume=name=studio-data,type=cloud-storage,bucket=${{ env.DATA_BUCKET }} \
-            --add-volume-mount=volume=studio-data,mount-path=/mnt/data \
-            --add-cloudsql-instances=${{ env.SQL_INSTANCE }} \
-            --quiet
           URL=$(gcloud run services describe ${{ env.BACKEND_SERVICE }} --region=${{ env.REGION }} --format='value(status.url)')
+          if [ -z "$URL" ]; then
+            echo "::error::Could not read the URL of ${{ env.BACKEND_SERVICE }}"
+            exit 1
+          fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "Backend URL: $URL"
-
-  # --------------------------------------------------------------------
-  # Build + deploy frontend (NEXT_PUBLIC_API_URL baked from backend URL)
-  # --------------------------------------------------------------------
-  frontend:
-    needs: backend
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
-
-      - uses: google-github-actions/setup-gcloud@v2
-
-      - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
 
       - name: Build & push frontend image
         run: |
           IMAGE="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.FRONTEND_IMAGE }}"
           docker build \
             -f frontend/Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL="${{ needs.backend.outputs.url }}" \
+            --build-arg NEXT_PUBLIC_API_URL="${{ steps.backend_url.outputs.url }}" \
             -t "$IMAGE:${{ github.sha }}" \
             -t "$IMAGE:latest" \
             frontend
