@@ -67,6 +67,7 @@ export interface Stats {
   total_tools: number;
   total_categories: number;
   total_projects: number;
+  total_workflows?: number;
   default_agents: number;
   custom_agents: number;
 }
@@ -185,11 +186,14 @@ export interface WorkflowRun {
     prompt: string;
     node_id: string;
     context?: Record<string, unknown>;
+    /** Seconds the approval step waits for a person. */
+    timeout?: number;
   };
   hitl_response?: {
     action: string;
     value?: string;
     comment?: string;
+    responded_at?: string;
   };
   output: string;
   error?: string;
@@ -198,7 +202,8 @@ export interface WorkflowRun {
 }
 
 export interface RunNodeState {
-  status: "pending" | "running" | "completed" | "error";
+  /** "paused" is set by the UI for the approval step that is waiting for a person. */
+  status: "pending" | "running" | "paused" | "completed" | "error";
   output?: string;
   error?: string;
   finished_at?: string;

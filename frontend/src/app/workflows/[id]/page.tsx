@@ -11,10 +11,33 @@ import WorkflowCanvas from "@/components/workflows/WorkflowCanvas";
 import NodePalette from "@/components/workflows/NodePalette";
 import NodeConfigPanel from "@/components/workflows/NodeConfigPanel";
 import WorkflowToolbar from "@/components/workflows/WorkflowToolbar";
-import RunOverlay from "@/components/workflows/RunOverlay";
-import HITLDialog from "@/components/workflows/HITLDialog";
+import RunPanel from "@/components/workflows/RunPanel";
+import RunHistory from "@/components/workflows/RunHistory";
 import WorkflowInputDialog from "@/components/workflows/WorkflowInputDialog";
 import DebugPanel from "@/components/workflows/DebugPanel";
+import Button from "@/components/ui/Button";
+import { ErrorState, Skeleton } from "@/components/ui/Display";
+import { ToastView } from "@/components/ui/Toast";
+
+/**
+ * The graph as stored: without the canvas's own selection and drag flags, so a
+ * workflow never reopens with a step looking selected.
+ */
+function storedGraph(nodes: Node[], edges: Edge[]): { nodes: Node[]; edges: Edge[] } {
+  return {
+    nodes: nodes.map((n) => {
+      const c = { ...n };
+      delete c.selected;
+      delete c.dragging;
+      return c;
+    }),
+    edges: edges.map((e) => {
+      const c = { ...e };
+      delete c.selected;
+      return c;
+    }),
+  };
+}
 
 export default function WorkflowEditorPage() {
   const params = useParams();
@@ -41,6 +64,17 @@ export default function WorkflowEditorPage() {
   // Input dialog state
   const [showInputDialog, setShowInputDialog] = useState(false);
 
+  // Past runs (opened from the toolbar, or with ?run=<id> in the address)
+  const [showRuns, setShowRuns] = useState(false);
+  const [initialRunId, setInitialRunId] = useState<string | null>(null);
+  useEffect(() => {
+    const runId = new URLSearchParams(window.location.search).get("run");
+    if (runId) {
+      setInitialRunId(runId);
+      setShowRuns(true);
+    }
+  }, []);
+
   // Debug state
   const [debugEvents, setDebugEvents] = useState<DebugEvent[]>([]);
   const [showDebug, setShowDebug] = useState(false);
@@ -59,10 +93,11 @@ export default function WorkflowEditorPage() {
   useEffect(() => {
     async function load() {
       try {
-        const wf = await api<Workflow>(`/api/workflows/${wid}`);
+        const loaded = await api<Workflow>(`/api/workflows/${wid}`);
+        const wf = { ...loaded, graph_json: storedGraph(loaded.graph_json?.nodes || [], loaded.graph_json?.edges || []) };
         setWorkflow(wf);
-        nodesRef.current = wf.graph_json?.nodes || [];
-        edgesRef.current = wf.graph_json?.edges || [];
+        nodesRef.current = wf.graph_json.nodes;
+        edgesRef.current = wf.graph_json.edges;
         setCanvasNodes(nodesRef.current);
       } catch (e) {
         console.error("Failed to load workflow:", e);
@@ -128,7 +163,7 @@ export default function WorkflowEditorPage() {
           api<Workflow>(`/api/workflows/${wid}`, {
             method: "PUT",
             body: JSON.stringify({
-              graph_json: { nodes: nodesRef.current, edges: edgesRef.current },
+              graph_json: storedGraph(nodesRef.current, edgesRef.current),
             }),
           })
             .then((updated) => {
@@ -168,7 +203,7 @@ export default function WorkflowEditorPage() {
           api<Workflow>(`/api/workflows/${wid}`, {
             method: "PUT",
             body: JSON.stringify({
-              graph_json: { nodes: nodesRef.current, edges: edgesRef.current },
+              graph_json: storedGraph(nodesRef.current, edgesRef.current),
             }),
           })
             .then((updated) => { setWorkflow(updated); showToast("saved"); })
@@ -189,10 +224,7 @@ export default function WorkflowEditorPage() {
         body: JSON.stringify({
           name: workflow.name,
           description: workflow.description,
-          graph_json: {
-            nodes: nodesRef.current,
-            edges: edgesRef.current,
-          },
+          graph_json: storedGraph(nodesRef.current, edgesRef.current),
         }),
       });
       setWorkflow(updated);
@@ -360,23 +392,55 @@ export default function WorkflowEditorPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-sm text-gray-400">Loading workflow...</div>
+      <div className="flex h-full flex-col" aria-label="Loading workflow">
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-rule bg-surface px-4">
+          <Skeleton width={96} height={14} />
+          <Skeleton width={200} height={14} />
+        </div>
+        <div className="flex min-h-0 flex-1">
+          <div className="hidden w-[248px] shrink-0 border-r border-rule bg-surface p-3 md:block">
+            <Skeleton height={40} radius={8} />
+          </div>
+          <div className="flex-1 bg-paper" />
+        </div>
       </div>
     );
   }
 
   if (!workflow) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-sm text-red-500">Workflow not found</div>
+      <div className="flex h-full items-center justify-center bg-paper p-6">
+        <ErrorState
+          title="This workflow couldn’t be opened"
+          className="w-full max-w-lg"
+          action={
+            <Button variant="secondary" href="/workflows">
+              Back to workflows
+            </Button>
+          }
+        >
+          It may have been deleted, or the server didn’t answer. Check the workflow list, then try again.
+        </ErrorState>
       </div>
     );
   }
 
+  // The approval step waiting for a person is shown as waiting on the canvas.
+  // Start has run as soon as the run is under way.
+  const startStatuses: Record<string, RunNodeState> = Object.fromEntries(
+    nodesRef.current
+      .filter((n) => n.type === "start" || (n.data as WorkflowNodeData)?.type === "start")
+      .map((n) => [n.id, { status: "completed" } as RunNodeState])
+  );
+  const canvasStatuses: Record<string, RunNodeState> = {
+    ...startStatuses,
+    ...nodeStatuses,
+    ...(hitlRequest ? { [hitlRequest.node_id]: { status: "paused" } as RunNodeState } : {}),
+  };
+
   return (
     <ReactFlowProvider>
-      <div className="flex flex-col h-full">
+      <div className="flex h-full flex-col bg-paper">
         <WorkflowToolbar
           name={workflow.name}
           status={isRunning ? runStatus : workflow.status}
@@ -388,6 +452,7 @@ export default function WorkflowEditorPage() {
           autoSave={autoSave}
           onAutoSaveToggle={handleAutoSaveToggle}
           saveToast={saveToast}
+          onShowRuns={() => setShowRuns(true)}
         />
 
         <div className="flex flex-1 overflow-hidden relative">
@@ -398,7 +463,7 @@ export default function WorkflowEditorPage() {
             initialEdges={workflow.graph_json?.edges || []}
             onGraphChange={handleGraphChange}
             onNodeSelect={setSelectedNode}
-            nodeStatuses={isRunning ? nodeStatuses : undefined}
+            nodeStatuses={isRunning ? canvasStatuses : undefined}
             readOnly={isRunning}
             onValidationError={handleValidationError}
           />
@@ -411,25 +476,23 @@ export default function WorkflowEditorPage() {
             />
           )}
 
-          {/* Run overlay */}
+          {/* The run window: steps, the approval card and the run record */}
           {(isRunning || runStatus) && runStatus !== "" && (
-            <RunOverlay
+            <RunPanel
+              workflowName={workflow.name}
+              graphNodes={nodesRef.current}
+              graphEdges={edgesRef.current}
               nodeStatuses={nodeStatuses}
               runStatus={runStatus}
               output={runOutput}
               error={runError}
+              hitlRequest={hitlRequest}
+              onRespond={handleHitlRespond}
+              debugEvents={debugEvents}
               onClose={() => { setRunStatus(""); setNodeStatuses({}); }}
               workflowId={wid}
               runId={runIdRef.current}
-            />
-          )}
-
-          {/* HITL Dialog */}
-          {hitlRequest && (
-            <HITLDialog
-              request={hitlRequest}
-              onRespond={handleHitlRespond}
-              onClose={() => setHitlRequest(null)}
+              debugOpen={showDebug}
             />
           )}
 
@@ -442,6 +505,16 @@ export default function WorkflowEditorPage() {
             />
           )}
         </div>
+
+        <RunHistory
+          open={showRuns}
+          onClose={() => setShowRuns(false)}
+          workflowId={wid}
+          workflowName={workflow.name}
+          nodes={nodesRef.current}
+          edges={edgesRef.current}
+          initialRunId={initialRunId}
+        />
 
         {/* Workflow Input Dialog */}
         {showInputDialog && (
@@ -456,13 +529,8 @@ export default function WorkflowEditorPage() {
 
         {/* Validation error toast */}
         {validationToast && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-2">
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-red-600 text-white rounded-lg shadow-lg text-sm font-medium">
-              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-              </svg>
-              {validationToast}
-            </div>
+          <div className="fixed bottom-4 right-4 z-50 w-[min(380px,calc(100vw-32px))]" role="status" aria-live="polite">
+            <ToastView inline tone="error" title={validationToast} />
           </div>
         )}
       </div>

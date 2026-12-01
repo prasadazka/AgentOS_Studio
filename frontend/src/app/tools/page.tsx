@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Search,
-  SlidersHorizontal,
-  ChevronDown,
-  ArrowLeft,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import CategoryPill, { prettyCategory } from "@/components/tools/CategoryPill";
+import Button from "@/components/ui/Button";
+import {
+  ErrorState,
+  PageBody,
+  PageHeader,
+  Skeleton,
+  Table,
+  Td,
+  Th,
+  cellClass,
+} from "@/components/ui/Display";
+import { SearchInput, Select } from "@/components/ui/Field";
 import { api } from "@/lib/api";
 import type { Tool } from "@/types";
 
-/** The mockup's table is exactly 15 rows tall. */
+/** Rows per page. */
 const PAGE_SIZE = 15;
 
 /** 1-based page numbers with "…" gaps, e.g. [1,2,3,4,5,"…",18]. */
@@ -48,9 +54,12 @@ export default function ToolsPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     async function load() {
+      setFailed(false);
       try {
         const [toolsData, catsData] = await Promise.all([
           api<{ tools: Tool[] }>("/api/tools"),
@@ -60,12 +69,13 @@ export default function ToolsPage() {
         setCategories(catsData.categories);
       } catch (e) {
         console.error("Failed to load tools:", e);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [attempt]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -90,194 +100,142 @@ export default function ToolsPage() {
   const visible = filtered.slice(start, start + PAGE_SIZE);
 
   return (
-    <div className="min-h-full bg-white px-[30px] py-8">
-      {/* Page header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-4 text-[40px] font-semibold leading-[50px] text-gray-900">
-          <SlidersHorizontal className="h-10 w-10" strokeWidth={1.8} />
-          Tools
-        </h1>
-      </div>
+    <PageBody>
+      <PageHeader
+        title="Tools"
+        description="What agents can be allowed to do. Each agent uses only the tools you give it."
+        actions={
+          <>
+            <SearchInput
+              label="Search tools"
+              placeholder="Search tools"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full sm:w-60"
+            />
+            <div className="w-full sm:w-60">
+            <Select
+              value={activeCategory}
+              onChange={(e) => setActiveCategory(e.target.value)}
+              aria-label="Filter by category"
+            >
+              <option value="all">All categories ({tools.length})</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {prettyCategory(cat)} ({tools.filter((t) => t.category === cat).length})
+                </option>
+              ))}
+            </Select>
+            </div>
+          </>
+        }
+      />
 
-      {/* Controls */}
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search tools..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-11 w-[260px] rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
-          />
-        </div>
-
-        <div className="relative">
-          <select
-            value={activeCategory}
-            onChange={(e) => setActiveCategory(e.target.value)}
-            aria-label="Filter by category"
-            className="h-11 w-[280px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-4 pr-10 text-sm text-gray-900 outline-none transition-colors focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
-          >
-            <option value="all">Choose a category to filter tools</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {prettyCategory(cat)} (
-                {tools.filter((t) => t.category === cat).length})
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-700" />
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.04)]">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] table-fixed border-collapse">
-            <colgroup>
-              <col className="w-[420px]" />
-              <col className="w-[320px]" />
-              <col />
-            </colgroup>
+      {failed ? (
+        <ErrorState
+          title="Tools couldn’t load"
+          action={
+            <Button variant="secondary" onClick={() => { setLoading(true); setAttempt((n) => n + 1); }}>
+              Try again
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <Table label="Tools" stack>
             <thead>
-              <tr className="h-12 border-b border-gray-200 bg-[#F0F1F8] text-left">
-                <th className="px-5 text-[16px] font-semibold leading-5 text-gray-700">
-                  Tool Name
-                </th>
-                <th className="px-5 text-[16px] font-semibold leading-5 text-gray-700">
-                  Category
-                </th>
-                <th className="px-5 text-[16px] font-semibold leading-5 text-gray-700">
-                  Description
-                </th>
+              <tr>
+                <Th>Tool</Th>
+                <Th>Category</Th>
+                <Th className="w-full">Description</Th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                Array.from({ length: PAGE_SIZE }, (_, i) => (
-                  <tr key={i} className="h-12 border-b border-gray-100">
-                    <td className="px-5" colSpan={3}>
-                      <div className="h-3 w-full animate-pulse rounded bg-gray-100" />
-                    </td>
+                Array.from({ length: 8 }, (_, i) => (
+                  <tr key={i}>
+                    <Td><Skeleton width={150} /></Td>
+                    <Td><Skeleton width={90} height={20} /></Td>
+                    <Td className={cellClass.full}><Skeleton width="80%" /></Td>
                   </tr>
                 ))
               ) : visible.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={3}
-                    className="px-5 py-16 text-center text-sm text-gray-500"
-                  >
-                    No tools match your filters.
-                  </td>
+                  <Td colSpan={3} className={`${cellClass.full} !py-10 text-center text-ink-2`}>
+                    No tools match these filters.
+                  </Td>
                 </tr>
               ) : (
-                visible.map((tool, i) => (
-                  <tr
-                    key={tool.name}
-                    className={`h-12 border-b border-gray-100 transition-colors hover:bg-primary-50/60 ${
-                      i % 2 === 1 ? "bg-[#F8F9FB]" : "bg-white"
-                    }`}
-                  >
-                    <td className="truncate px-5 text-[14px] leading-[18px] text-gray-900">
+                visible.map((tool) => (
+                  <tr key={tool.name}>
+                    <Td mono className="whitespace-nowrap">
                       {tool.name}
-                    </td>
-                    <td className="px-5">
+                    </Td>
+                    <Td data-label="Category">
                       <CategoryPill category={tool.category} />
-                    </td>
-                    <td className="truncate px-5 text-[14px] leading-[18px] text-gray-500">
-                      {tool.description}
-                    </td>
+                    </Td>
+                    <Td className={`${cellClass.full} text-ink-2 md:max-w-0`}>
+                      <span className="block truncate max-md:whitespace-normal" title={tool.description}>
+                        {tool.description}
+                      </span>
+                    </Td>
                   </tr>
                 ))
               )}
             </tbody>
-          </table>
-        </div>
-      </div>
+          </Table>
 
-      {/* Footer */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-gray-700">
-          {filtered.length === 0
-            ? "No tools"
-            : `Showing ${start + 1}-${Math.min(
-                start + PAGE_SIZE,
-                filtered.length
-              )} of ${filtered.length} tools`}
-        </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+            <p className="font-mono text-[12px] leading-4 text-mute tabular" aria-live="polite">
+              {filtered.length === 0
+                ? "No tools"
+                : `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} tools`}
+            </p>
 
-        {totalPages > 1 && (
-          <nav aria-label="Pagination" className="flex items-center gap-2">
-            <PageButton
-              disabled={safePage === 1}
-              onClick={() => setPage(safePage - 1)}
-              label="Previous page"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </PageButton>
-
-            {pageRange(safePage, totalPages).map((p, i) =>
-              p === "…" ? (
-                <span
-                  key={`gap-${i}`}
-                  className="flex h-9 w-9 items-center justify-center text-sm text-gray-500"
-                >
-                  …
-                </span>
-              ) : (
-                <PageButton
-                  key={p}
-                  active={p === safePage}
-                  onClick={() => setPage(p)}
-                  label={`Page ${p}`}
-                >
-                  {p}
-                </PageButton>
-              )
+            {totalPages > 1 && (
+              <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  disabled={safePage === 1}
+                  onClick={() => setPage(safePage - 1)}
+                  aria-label="Previous page"
+                  icon={<ArrowLeft strokeWidth={1.5} />}
+                />
+                {pageRange(safePage, totalPages).map((p, i) =>
+                  p === "…" ? (
+                    <span key={`gap-${i}`} className="flex h-8 w-8 items-center justify-center font-mono text-[12px] text-mute">
+                      …
+                    </span>
+                  ) : (
+                    <Button
+                      key={p}
+                      variant={p === safePage ? "primary" : "ghost"}
+                      size="sm"
+                      iconOnly
+                      onClick={() => setPage(p)}
+                      aria-label={`Page ${p}`}
+                      aria-current={p === safePage ? "page" : undefined}
+                    >
+                      {p}
+                    </Button>
+                  )
+                )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  disabled={safePage === totalPages}
+                  onClick={() => setPage(safePage + 1)}
+                  aria-label="Next page"
+                  icon={<ArrowRight strokeWidth={1.5} />}
+                />
+              </nav>
             )}
-
-            <PageButton
-              disabled={safePage === totalPages}
-              onClick={() => setPage(safePage + 1)}
-              label="Next page"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </PageButton>
-          </nav>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function PageButton({
-  children,
-  onClick,
-  active = false,
-  disabled = false,
-  label,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      aria-current={active ? "page" : undefined}
-      className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-semibold transition-colors ${
-        active
-          ? "border-primary-600 bg-primary-600 text-white"
-          : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
-      } disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white`}
-    >
-      {children}
-    </button>
+          </div>
+        </>
+      )}
+    </PageBody>
   );
 }

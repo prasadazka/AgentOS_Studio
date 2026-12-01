@@ -34,8 +34,8 @@ interface AgentFile {
 }
 
 const FIELD =
-  "h-11 w-full rounded-lg border border-gray-200 px-3 text-[14px] text-gray-900 outline-none transition-colors focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10";
-const LABEL = "mb-1.5 block text-[14px] font-semibold leading-4 text-black";
+  "h-11 w-full rounded-lg border border-gray-200 px-3 text-[14px] text-gray-900 outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const LABEL = "mb-1.5 block text-[14px] font-medium leading-4 text-ink";
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -225,7 +225,7 @@ export default function AgentDetailPage() {
   return (
     <Drawer
       title={agent.name}
-      subtitle={agent.is_default ? "Default Agent" : "Project Agent"}
+      subtitle={agent.is_default ? "Built-in agent" : "Custom agent"}
       onClose={close}
       footer={
         <>
@@ -249,7 +249,7 @@ export default function AgentDetailPage() {
                   setEditing(false);
                   setSaveMsg(null);
                 }}
-                className="flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+                className="flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-900 transition-colors hover:bg-gray-50"
               >
                 <X className="h-4 w-4" />
                 Cancel
@@ -258,7 +258,7 @@ export default function AgentDetailPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex h-10 items-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
+                className="flex h-10 items-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-medium text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -271,16 +271,16 @@ export default function AgentDetailPage() {
           ) : (
             <Link
               href={`/agents/${name}/chat`}
-              className="flex h-10 items-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700"
+              className="flex h-10 items-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-medium text-white transition-colors hover:bg-primary-700"
             >
               <MessageSquare className="h-4 w-4" />
-              Start Chatting
+              Open chat
             </Link>
           )}
         </>
       }
     >
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-gray-700">
+      <p className="text-[12px] font-medium font-mono uppercase tracking-[0.08em] text-gray-700">
         Configuration
       </p>
 
@@ -339,7 +339,7 @@ export default function AgentDetailPage() {
 
         <div>
           <label htmlFor="agent-iters" className={LABEL}>
-            Max Iterations
+            Iteration limit
           </label>
           {editing ? (
             <input
@@ -361,7 +361,7 @@ export default function AgentDetailPage() {
 
       {/* Tools */}
       <div className="mt-7 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-[16px] font-semibold text-gray-900">
+        <h3 className="flex items-center gap-2 text-[16px] font-medium text-gray-900">
           <Wrench className="h-5 w-5 text-gray-700" strokeWidth={1.8} />
           Tools ({editing ? selectedTools.length : agent.tools.length})
         </h3>
@@ -369,7 +369,7 @@ export default function AgentDetailPage() {
           <button
             type="button"
             onClick={startEditing}
-            className="flex h-9 items-center gap-2 rounded-lg bg-primary-50 px-3.5 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-primary-100"
+            className="flex h-9 items-center gap-2 rounded-lg bg-primary-50 px-3.5 text-[14px] font-medium text-gray-900 transition-colors hover:bg-primary-100"
           >
             <Pencil className="h-4 w-4" />
             Edit
@@ -380,19 +380,19 @@ export default function AgentDetailPage() {
       {editing ? (
         <div className="mt-3 rounded-lg border border-gray-200">
           <div className="relative border-b border-gray-200">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
             <input
               type="text"
               placeholder="Search tools..."
               value={toolSearch}
               onChange={(e) => setToolSearch(e.target.value)}
-              className="h-10 w-full bg-transparent pl-9 pr-3 text-[13px] outline-none placeholder:text-[#A5A6B5]"
+              className="h-10 w-full bg-transparent pl-9 pr-3 text-[13px] outline-none placeholder:text-mute"
             />
           </div>
           <div className="max-h-64 space-y-2 overflow-y-auto p-2">
             {Object.entries(toolsByCategory).map(([cat, tools]) => (
               <div key={cat}>
-                <div className="px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                <div className="px-1.5 py-1 text-[11px] font-medium font-mono uppercase tracking-[0.08em] text-mute">
                   {cat}
                 </div>
                 <div className="space-y-0.5">
@@ -418,7 +418,7 @@ export default function AgentDetailPage() {
               </div>
             ))}
             {filteredTools.length === 0 && (
-              <div className="py-4 text-center text-xs text-gray-400">
+              <div className="py-4 text-center text-xs text-mute">
                 No tools match &quot;{toolSearch}&quot;
               </div>
             )}
@@ -435,7 +435,7 @@ export default function AgentDetailPage() {
             </span>
           ))}
           {agent.tools.length === 0 && (
-            <span className="text-[13px] text-gray-400">
+            <span className="text-[13px] text-mute">
               No tools configured
             </span>
           )}
@@ -448,14 +448,14 @@ export default function AgentDetailPage() {
           type="button"
           onClick={() => setPromptOpen((v) => !v)}
           aria-expanded={promptOpen}
-          className="flex h-12 w-full items-center gap-2 px-4 text-left text-[15px] font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+          className="flex h-12 w-full items-center gap-2 px-4 text-left text-[15px] font-medium text-gray-900 transition-colors hover:bg-gray-50"
         >
           {promptOpen ? (
             <ChevronDown className="h-4 w-4 text-gray-500" />
           ) : (
             <ChevronRight className="h-4 w-4 text-gray-500" />
           )}
-          System Prompt
+          Instructions
         </button>
 
         {promptOpen &&
@@ -465,7 +465,7 @@ export default function AgentDetailPage() {
               onChange={(e) => setSystemPrompt(e.target.value)}
               rows={14}
               placeholder="Enter system prompt..."
-              className="w-full resize-y border-t border-gray-200 p-4 font-mono text-[12px] leading-5 text-gray-900 outline-none focus:ring-4 focus:ring-primary-600/10"
+              className="w-full resize-y border-t border-gray-200 p-4 font-mono text-[12px] leading-5 text-gray-900 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
           ) : (
             <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap border-t border-gray-200 p-4 font-mono text-[12px] leading-5 text-gray-700">
@@ -475,7 +475,7 @@ export default function AgentDetailPage() {
       </div>
 
       {/* Files */}
-      <h3 className="mt-7 text-[16px] font-semibold text-gray-900">
+      <h3 className="mt-7 text-[16px] font-medium text-gray-900">
         Files ({files.length})
       </h3>
 
@@ -498,7 +498,7 @@ export default function AgentDetailPage() {
                 type="button"
                 onClick={() => deleteFile(f.filename)}
                 aria-label={`Delete ${f.filename}`}
-                className="rounded p-1 text-gray-400 opacity-0 transition-all hover:bg-red-50 hover:text-danger group-hover:opacity-100"
+                className="rounded p-1 text-mute opacity-0 transition-all hover:bg-[var(--no-bg)] hover:text-danger group-hover:opacity-100"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -534,7 +534,7 @@ export default function AgentDetailPage() {
           )}
         </span>
         <span className="text-center">
-          <span className="block text-[15px] font-semibold text-gray-900">
+          <span className="block text-[15px] font-medium text-gray-900">
             {uploading ? "Uploading..." : "Drop files here or click to upload"}
           </span>
           <span className="mt-0.5 block text-[13px] text-gray-500">

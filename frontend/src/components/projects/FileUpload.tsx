@@ -128,11 +128,11 @@ export default function FileUpload({
               <div key={i} className="text-left">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-medium text-gray-700 truncate max-w-[200px]">{uf.name}</span>
-                  <span className="text-[10px] text-gray-500 ml-2 flex-shrink-0">
+                  <span className="text-[11px] text-gray-500 ml-2 flex-shrink-0">
                     {uf.error ? (
-                      <span className="text-red-500">Failed</span>
+                      <span className="text-[var(--no-ink)]">Failed</span>
                     ) : uf.progress === 100 ? (
-                      <span className="text-emerald-600">Processing…</span>
+                      <span className="text-[var(--ok)]">Processing…</span>
                     ) : (
                       <>{uf.progress}% · {formatBytes(uf.size)}</>
                     )}
@@ -142,7 +142,7 @@ export default function FileUpload({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <div
                     className={`h-1.5 rounded-full transition-all duration-200 ${
-                      uf.error ? "bg-red-400 w-full" : uf.progress === 100 ? "bg-emerald-400 animate-pulse w-full" : "bg-primary-500"
+                      uf.error ? "bg-[var(--no)] w-full" : uf.progress === 100 ? "bg-[var(--ok)] animate-pulse w-full" : "bg-primary-500"
                     }`}
                     // width must be dynamic; Tailwind can't purge arbitrary runtime values
                     {...(!uf.error && uf.progress < 100 ? { style: { width: `${uf.progress}%` } } : {})}
@@ -153,9 +153,9 @@ export default function FileUpload({
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <Upload className="w-8 h-8 text-gray-400" />
+            <Upload className="w-8 h-8 text-mute" />
             <p className="text-sm text-gray-600">Drop files here or click to upload</p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-mute">
               TXT, CSV, JSON, PDF, XLSX, MD and more · Large files supported
             </p>
           </div>
@@ -168,30 +168,30 @@ export default function FileUpload({
           {files.map((f) => (
             <div
               key={f.id}
-              className="flex items-center gap-3 px-3 py-2 bg-white border border-[var(--border-light)] rounded-lg"
+              className="flex items-center gap-3 px-3 py-2 bg-white border border-rule rounded-lg"
             >
-              <FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <FileText className="w-4 h-4 text-mute flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-gray-800 truncate">{f.filename}</p>
-                <p className="text-xs text-gray-400">{formatBytes(f.file_size)}</p>
+                <p className="text-xs text-mute">{formatBytes(f.file_size)}</p>
               </div>
               {f.status === "processing" && (
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <Loader2 className="w-3.5 h-3.5 text-primary-500 animate-spin" />
-                  <span className="text-[10px] text-gray-400">Embedding…</span>
+                  <span className="text-[11px] text-mute">Embedding…</span>
                 </div>
               )}
               {f.status === "ready" && (
-                <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[var(--ok)] flex-shrink-0" />
               )}
               {f.status === "error" && (
-                <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                <AlertCircle className="w-4 h-4 text-[var(--no-ink)] flex-shrink-0" />
               )}
               <button
                 type="button"
                 title={`Delete ${f.filename}`}
                 onClick={() => handleDelete(f.id)}
-                className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                className="p-1 text-mute hover:text-[var(--no-ink)] transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

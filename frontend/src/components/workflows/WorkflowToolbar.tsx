@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Save,
-  Play,
-  Loader2,
-  ChevronLeft,
-  Pencil,
-  CheckCircle2,
-  CloudOff,
-} from "lucide-react";
-import Link from "next/link";
+import { ArrowLeft, History, Pencil, Play, Save } from "lucide-react";
+import Button from "@/components/ui/Button";
 
 interface WorkflowToolbarProps {
   name: string;
@@ -23,8 +15,11 @@ interface WorkflowToolbarProps {
   autoSave: boolean;
   onAutoSaveToggle: () => void;
   saveToast: "saved" | "off" | null;
+  /** Opens this workflow's past runs. */
+  onShowRuns?: () => void;
 }
 
+/** The builder's top bar: back, the workflow's name and save state, then Save and Run. */
 export default function WorkflowToolbar({
   name,
   onNameChange,
@@ -35,21 +30,36 @@ export default function WorkflowToolbar({
   autoSave,
   onAutoSaveToggle,
   saveToast,
+  onShowRuns,
 }: WorkflowToolbarProps) {
   const [editing, setEditing] = useState(false);
 
-  return (
-    <div className="relative flex h-[58px] flex-shrink-0 items-center justify-between border-b border-gray-200 bg-white px-5">
-      <Link
-        href="/workflows"
-        className="flex items-center gap-2 text-[16px] font-semibold text-gray-900 transition-colors hover:text-primary-600"
-      >
-        <ChevronLeft className="h-5 w-5" strokeWidth={2} />
-        Back to Workflow
-      </Link>
+  // Save state as plain text, beside the name.
+  const saveState = isSaving
+    ? "Saving…"
+    : saveToast === "saved"
+      ? "Saved"
+      : saveToast === "off"
+        ? "Auto-save off"
+        : autoSave
+          ? "Auto-save on"
+          : "Auto-save off";
 
-      {/* Breadcrumb title — centred */}
-      <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
+  return (
+    <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-rule bg-surface px-3 sm:px-4">
+      <Button
+        variant="ghost"
+        size="sm"
+        href="/workflows"
+        icon={<ArrowLeft strokeWidth={1.5} />}
+        aria-label="Back to workflows"
+        className="max-sm:!w-8 max-sm:!px-0 max-sm:[&>span]:hidden"
+      >
+        <span>Workflows</span>
+      </Button>
+      <span aria-hidden="true" className="h-5 w-px bg-rule-2" />
+
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         {editing ? (
           <input
             type="text"
@@ -59,95 +69,72 @@ export default function WorkflowToolbar({
             onKeyDown={(e) => e.key === "Enter" && setEditing(false)}
             autoFocus
             aria-label="Workflow name"
-            className="w-72 rounded-md border border-primary-300 px-2 py-1 text-[16px] font-semibold text-gray-900 outline-none focus:ring-4 focus:ring-primary-600/10"
+            className="h-8 w-full max-w-[360px] rounded-lg border border-rule-2 bg-surface px-2.5 text-[15px] font-medium text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
         ) : (
           <button
             type="button"
             onClick={() => setEditing(true)}
             title="Rename workflow"
-            className="flex items-center gap-2 text-[16px] text-gray-900 transition-colors hover:text-primary-600"
+            className="group flex min-w-0 items-center gap-2 rounded-md px-1 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
           >
-            <span className="text-gray-500">Workflows /</span>
-            <span className="font-semibold">{name || "Untitled Workflow"}</span>
-            <Pencil className="h-3.5 w-3.5 text-gray-400" />
+            <h1 className="truncate text-[15px] font-medium leading-5 text-ink">
+              {name || "Untitled workflow"}
+            </h1>
+            <Pencil
+              className="h-3.5 w-3.5 shrink-0 text-mute opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span className="sr-only">Rename</span>
           </button>
         )}
+        <span
+          className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-mute md:inline"
+          role="status"
+          aria-live="polite"
+        >
+          {saveState}
+        </span>
       </div>
 
-      {/* Save toast */}
-      {saveToast && (
-        <div
-          className={`animate-fade-in-down absolute left-1/2 top-[52px] flex -translate-x-1/2 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium shadow-sm ${
-            saveToast === "saved"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-gray-200 bg-gray-50 text-gray-500"
-          }`}
-        >
-          {saveToast === "saved" ? (
-            <>
-              <CheckCircle2 className="h-3 w-3" /> Saved
-            </>
-          ) : (
-            <>
-              <CloudOff className="h-3 w-3" /> Auto-save off
-            </>
-          )}
-        </div>
-      )}
-
-      <div className="flex items-center gap-3">
-        {/* Auto-save switch */}
+      <label className="hidden shrink-0 cursor-pointer items-center gap-2 text-[13px] text-ink-2 lg:flex">
         <button
           type="button"
           role="switch"
           aria-checked={autoSave}
+          aria-label="Auto-save"
           onClick={onAutoSaveToggle}
-          title={
-            autoSave
-              ? "Auto-save on — click to disable"
-              : "Auto-save off — click to enable"
-          }
-          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            autoSave ? "bg-primary-600" : "bg-gray-300"
+          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-[120ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+            autoSave ? "bg-ink" : "bg-gray-300"
           }`}
         >
-          <span className="sr-only">Auto-save</span>
           <span
-            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-              autoSave ? "left-[22px]" : "left-0.5"
+            className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-surface shadow-[0_1px_2px_rgba(14,15,18,0.2)] transition-transform duration-200 ${
+              autoSave ? "translate-x-[18px]" : "translate-x-0.5"
             }`}
           />
         </button>
+        Auto-save
+      </label>
 
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={isSaving}
-          className="flex h-9 items-center gap-2 rounded-lg bg-success px-4 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {isSaving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
-          Save
-        </button>
-
-        <button
-          type="button"
-          onClick={onRun}
-          disabled={isRunning}
-          className="flex h-9 items-center gap-2 rounded-lg bg-primary-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
-        >
-          {isRunning ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Play className="h-4 w-4" />
-          )}
-          Run
-        </button>
-      </div>
-    </div>
+      {onShowRuns && (
+        <Button variant="ghost" size="sm" onClick={onShowRuns} icon={<History strokeWidth={1.5} />} aria-label="Runs">
+          <span className="max-sm:hidden">Runs</span>
+        </Button>
+      )}
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={onSave}
+        loading={isSaving}
+        icon={<Save strokeWidth={1.5} />}
+      >
+        Save
+      </Button>
+      <Button size="sm" onClick={onRun} loading={isRunning} disabled={isRunning} icon={<Play strokeWidth={1.5} />}>
+        Run
+      </Button>
+    </header>
   );
 }

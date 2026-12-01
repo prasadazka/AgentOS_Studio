@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/Display";
 
-/** Dashboard metric tile: label, value, a secondary figure, and a caption. */
+/** Dashboard metric tile: a mono label, the number, a secondary figure and a caption. */
 export default function StatCard({
   label,
   value,
@@ -17,31 +17,30 @@ export default function StatCard({
   loading?: boolean;
 }) {
   return (
-    <div className="flex h-[180px] flex-col justify-between rounded-xl border border-[#EEF2F6] bg-white px-6 py-5 shadow-card">
+    <div className="flex min-h-[148px] flex-col rounded-xl border border-rule bg-surface p-5">
       <div className="flex items-start justify-between gap-4">
-        <span className="text-[18px] font-medium leading-6 text-gray-900">
+        <span className="font-mono text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-mute">
           {label}
         </span>
-        <span className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white">
+        <span className="text-mute [&>svg]:h-4 [&>svg]:w-4" aria-hidden="true">
           {icon}
         </span>
       </div>
 
-      <div className="flex items-baseline gap-2">
-        <span
-          className={cn(
-            "text-[40px] font-bold leading-none text-gray-900",
-            loading && "animate-pulse text-gray-300"
-          )}
-        >
-          {loading || value === null ? "—" : value}
-        </span>
+      <div className="mt-4 flex items-baseline gap-2">
+        {loading ? (
+          <Skeleton width={56} height={32} />
+        ) : (
+          <span className="text-[32px] font-normal leading-9 tracking-[-0.03em] text-ink tabular">
+            {value === null ? "—" : value.toLocaleString("en-US")}
+          </span>
+        )}
         {!loading && delta && (
-          <span className="text-sm font-semibold text-primary-600">{delta}</span>
+          <span className="text-[13px] leading-[18px] text-ink-2 tabular">{delta}</span>
         )}
       </div>
 
-      <p className="text-sm leading-5 text-gray-500">{caption}</p>
+      <p className="mt-auto pt-3 text-[13px] leading-[18px] text-mute">{caption}</p>
     </div>
   );
 }

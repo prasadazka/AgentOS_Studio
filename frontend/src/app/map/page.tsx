@@ -4,20 +4,20 @@ import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   Globe,
-  FileText,
   Loader2,
   AlertCircle,
   MapPin,
   Upload,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
+import Button from "@/components/ui/Button";
 
 const MapViewer = dynamic(
   () => import("@/components/map/MapViewer"),
   {
     ssr: false,
     loading: () => (
-      <div className="flex-1 flex items-center justify-center text-gray-400">
+      <div className="flex-1 flex items-center justify-center text-mute">
         <Loader2 className="w-6 h-6 animate-spin mr-2" />
         Loading map...
       </div>
@@ -110,127 +110,115 @@ export default function MapPage() {
   };
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Header */}
-      <div className="h-14 border-b border-[var(--border-light)] flex items-center px-6 bg-white flex-shrink-0">
-        <Globe className="w-5 h-5 text-primary-600 mr-2" />
-        <h1 className="text-lg font-semibold text-gray-900">Map View</h1>
-        <span className="ml-3 text-sm text-gray-500">
-          Visualize geospatial workflow outputs
-        </span>
-      </div>
+    <div className="flex h-full flex-col bg-paper">
+      {/* Header and controls */}
+      <div className="shrink-0 border-b border-rule bg-surface px-4 py-4 md:px-6">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="text-[24px] font-medium leading-[30px] tracking-[-0.02em] text-ink">Map</h1>
+          <p className="text-[14px] leading-5 text-mute">Show GeoJSON from a workflow run, or a file of your own.</p>
+        </div>
 
-      {/* Controls bar */}
-      <div className="border-b border-[var(--border-light)] bg-gray-50 px-6 py-3 flex-shrink-0">
-        <div className="flex items-center gap-4 flex-wrap">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           {/* File selector */}
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-gray-500" />
-            <select
-              title="Select geo output file"
-              className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 bg-white min-w-[280px]"
-              value={selectedPath}
-              onChange={(e) => {
-                if (e.target.value) loadGeoJSON(e.target.value);
-              }}
-              disabled={loading}
-            >
-              <option value="">
-                {loadingFiles
-                  ? "Loading files..."
-                  : files.length === 0
-                  ? "No geo outputs found"
-                  : "Select a geo output file..."}
+          <select
+            aria-label="Choose a map file from a workflow run"
+            title="Choose a map file from a workflow run"
+            className="h-10 rounded-lg border border-rule-2 bg-surface px-3 text-[14px] text-ink outline-none placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:bg-sunken disabled:text-faint select-chevron w-full cursor-pointer appearance-none pr-9 sm:w-[300px]"
+            value={selectedPath}
+            onChange={(e) => {
+              if (e.target.value) loadGeoJSON(e.target.value);
+            }}
+            disabled={loading}
+          >
+            <option value="">
+              {loadingFiles
+                ? "Loading files…"
+                : files.length === 0
+                ? "No map files from runs yet"
+                : "Choose a file from a run"}
+            </option>
+            {files.map((f) => (
+              <option key={f.path} value={f.path}>
+                {f.filename} ({formatSize(f.size_bytes)})
               </option>
-              {files.map((f) => (
-                <option key={f.path} value={f.path}>
-                  {f.filename} ({formatSize(f.size_bytes)})
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </select>
 
-          {/* Divider */}
-          <div className="h-6 w-px bg-gray-300" />
+          {/* Upload a file */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            title="Upload a GeoJSON file"
+            accept=".geojson,.json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleFileUpload(file);
+              e.target.value = "";
+            }}
+          />
+          <Button
+            variant="secondary"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading}
+            icon={<Upload strokeWidth={1.5} />}
+          >
+            Upload GeoJSON
+          </Button>
 
-          {/* Upload file button */}
-          <div className="flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              title="Upload GeoJSON file"
-              accept=".geojson,.json"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handleFileUpload(file);
-                e.target.value = "";
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-              className="text-sm px-3 py-1.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 flex items-center gap-1.5"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              Upload File
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div className="h-6 w-px bg-gray-300" />
-
-          {/* Manual path input */}
-          <div className="flex items-center gap-2 flex-1 min-w-[300px]">
-            <MapPin className="w-4 h-4 text-gray-500 flex-shrink-0" />
-            <input
-              type="text"
-              placeholder="Or paste file path from workflow output..."
-              className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 flex-1"
-              value={manualPath}
-              onChange={(e) => setManualPath(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") loadGeoJSON(manualPath);
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => loadGeoJSON(manualPath)}
-              disabled={loading || !manualPath.trim()}
-              className="text-sm px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 flex items-center gap-1.5"
-            >
-              Load
-            </button>
+          {/* A path from a run's output */}
+          <div className="flex w-full min-w-0 items-center gap-2 lg:w-auto lg:flex-1">
+            <label htmlFor="map-path" className="sr-only">
+              File path from a run
+            </label>
+            <span className="relative min-w-0 flex-1">
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" strokeWidth={1.5} aria-hidden="true" />
+              <input
+                id="map-path"
+                type="text"
+                placeholder="Or paste a file path from a run’s output"
+                className="h-10 rounded-lg border border-rule-2 bg-surface px-3 text-[14px] text-ink outline-none placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:bg-sunken disabled:text-faint w-full pl-9"
+                value={manualPath}
+                onChange={(e) => setManualPath(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") loadGeoJSON(manualPath);
+                }}
+              />
+            </span>
+            <Button onClick={() => loadGeoJSON(manualPath)} disabled={loading || !manualPath.trim()}>
+              Show
+            </Button>
           </div>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
-            <AlertCircle className="w-4 h-4" />
+          <p role="alert" className="mt-3 flex items-start gap-2 text-[13px] leading-[18px] text-[var(--no-ink)]">
+            <AlertCircle className="mt-px h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             {error}
-          </div>
+          </p>
         )}
       </div>
 
       {/* Map area */}
-      <div className="flex-1 relative">
+      <div className="relative flex-1">
         {loading && (
-          <div className="absolute inset-0 z-[1001] bg-white/70 flex items-center justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+          <div className="absolute inset-0 z-[1001] flex items-center justify-center bg-[rgba(247,244,232,0.7)]" role="status">
+            <span className="rounded-lg border border-rule bg-surface px-3 py-2 font-mono text-[12px] text-ink-2">Loading the map…</span>
           </div>
         )}
 
         {geoData ? (
           <MapViewer geoData={geoData} />
         ) : (
-          <div className="h-full flex flex-col items-center justify-center text-gray-400">
-            <Globe className="w-16 h-16 mb-4 opacity-30" />
-            <p className="text-lg font-medium">No data loaded</p>
-            <p className="text-sm mt-1">
-              Upload a GeoJSON file, select a workflow output, or paste a file path
-            </p>
+          <div className="flex h-full items-center justify-center p-6">
+            <div className="max-w-md rounded-xl border border-dashed border-rule-2 bg-surface px-6 py-8 text-center">
+              <Globe className="mx-auto mb-3 h-6 w-6 text-mute" strokeWidth={1.5} aria-hidden="true" />
+              <p className="text-[15px] font-medium text-ink">No map loaded</p>
+              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                Choose a file from a workflow run, upload a GeoJSON file, or paste a file path.
+              </p>
+            </div>
           </div>
         )}
       </div>

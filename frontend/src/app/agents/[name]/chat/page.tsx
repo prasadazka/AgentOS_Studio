@@ -42,49 +42,50 @@ export default function ChatPage() {
   }, [setMessages, sendMessage]);
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Chat Header */}
-      <div className="h-14 bg-white border-b border-[var(--border-light)] flex items-center justify-between px-4">
-        <div className="flex items-center gap-3">
+    <div className="flex h-full flex-col bg-paper">
+      {/* Chat header */}
+      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-rule bg-surface px-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             href={`/agents/${name}`}
-            className="p-1.5 rounded-lg hover:bg-gray-50 text-gray-500 transition-colors"
+            aria-label={`Back to ${name}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           </Link>
-          <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
-            <Bot className="w-4 h-4 text-primary-600" />
-          </div>
-          <div>
-            <h1 className="text-sm font-semibold text-gray-900">{name}</h1>
-            <p className="text-xs text-gray-500">
-              {isStreaming ? "Thinking..." : "Online"}
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--step-agent)] text-ink-2" aria-hidden="true">
+            <Bot className="h-4 w-4" strokeWidth={1.5} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-[15px] font-medium leading-5 text-ink">{name}</h1>
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-mute" role="status" aria-live="polite">
+              {isStreaming ? "Working…" : "Agent chat"}
             </p>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={clearMessages}
-          className="p-2 rounded-lg hover:bg-gray-50 text-gray-400 hover:text-gray-600 transition-colors"
-          title="Clear chat"
+          aria-label="Clear this chat"
+          title="Clear this chat"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-[var(--no-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto bg-[var(--bg-secondary)]">
-        <div className="max-w-3xl mx-auto py-6 px-4 space-y-4">
+      <div className="flex-1 overflow-y-auto" aria-live="polite">
+        <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
           {messages.length === 0 && (
-            <div className="text-center py-20">
-              <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mx-auto mb-4">
-                <Bot className="w-8 h-8 text-primary-600" />
-              </div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-1">
-                Chat with {name}
-              </h2>
-              <p className="text-sm text-gray-500">
-                Send a message to start the conversation.
+            <div className="mx-auto mt-12 max-w-md rounded-xl border border-dashed border-rule-2 bg-surface px-6 py-8 text-center">
+              <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--step-agent)] text-ink-2" aria-hidden="true">
+                <Bot className="h-5 w-5" strokeWidth={1.5} />
+              </span>
+              <p className="text-[15px] font-medium text-ink">Chat with {name}</p>
+              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                Ask in plain English. The agent can use only the tools it has been given.
               </p>
             </div>
           )}

@@ -47,30 +47,30 @@ function InputFieldBuilder({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Input Fields</label>
+        <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Input Fields</label>
         <button
           type="button"
           onClick={addField}
-          className="flex items-center gap-1 text-[10px] font-medium text-primary-600 hover:text-primary-700"
+          className="flex items-center gap-1 text-[11px] font-medium text-primary-600 hover:text-primary-700"
         >
-          <Plus className="w-3 h-3" /> Add Field
+          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Add field
         </button>
       </div>
 
       {fields.length === 0 && (
-        <div className="text-[10px] text-gray-400 italic py-2 text-center border border-dashed border-gray-200 rounded-md">
+        <div className="text-[11px] text-mute italic py-2 text-center border border-dashed border-gray-200 rounded-md">
           No input fields. Add fields to collect data when running.
         </div>
       )}
 
       {fields.map((field, i) => (
-        <div key={i} className="bg-gray-50 rounded-md border border-gray-200 p-2 space-y-1.5">
+        <div key={i} className="space-y-2 rounded-lg border border-rule bg-paper-2 p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1">
               <GripVertical className="w-3 h-3 text-gray-300" />
-              <span className="text-[10px] font-semibold text-gray-500">Field {i + 1}</span>
+              <span className="text-[11px] font-medium text-gray-500">Field {i + 1}</span>
             </div>
-            <button type="button" title="Remove field" onClick={() => removeField(i)} className="p-0.5 text-gray-400 hover:text-red-500">
+            <button type="button" title="Remove field" onClick={() => removeField(i)} className="p-0.5 text-mute hover:text-[var(--no-ink)]">
               <Trash2 className="w-3 h-3" />
             </button>
           </div>
@@ -80,7 +80,7 @@ function InputFieldBuilder({
             value={field.label}
             onChange={(e) => updateField(i, { label: e.target.value, name: e.target.value.toLowerCase().replace(/\s+/g, "_") })}
             placeholder="Field label"
-            className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
+            className="h-8 w-full rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
 
           <div className="flex items-center gap-1.5">
@@ -88,13 +88,13 @@ function InputFieldBuilder({
               value={field.type}
               onChange={(e) => updateField(i, { type: e.target.value as WorkflowInputField["type"] })}
               title="Field type"
-              className="flex-1 h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10 cursor-pointer bg-white"
+              className="flex-1 h-8 w-full rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer bg-white"
             >
               {FIELD_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label} — {t.hint}</option>
               ))}
             </select>
-            <label className="flex items-center gap-1 text-[10px] text-gray-500 whitespace-nowrap">
+            <label className="flex items-center gap-1 text-[11px] text-gray-500 whitespace-nowrap">
               <input
                 type="checkbox"
                 checked={field.required || false}
@@ -110,7 +110,7 @@ function InputFieldBuilder({
             value={field.placeholder || ""}
             onChange={(e) => updateField(i, { placeholder: e.target.value })}
             placeholder="Placeholder text..."
-            className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
+            className="h-8 w-full rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
 
           <input
@@ -118,7 +118,7 @@ function InputFieldBuilder({
             value={field.defaultValue || ""}
             onChange={(e) => updateField(i, { defaultValue: e.target.value })}
             placeholder="Default value..."
-            className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
+            className="h-8 w-full rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
 
           {field.type === "select" && (
@@ -127,7 +127,7 @@ function InputFieldBuilder({
               value={(field.options || []).join(", ")}
               onChange={(e) => updateField(i, { options: e.target.value.split(",").map((o) => o.trim()).filter(Boolean) })}
               placeholder="Options (comma-separated)"
-              className="h-8 w-full rounded-md border border-gray-200 px-2 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-2 focus:ring-primary-600/10"
+              className="h-8 w-full rounded-lg border border-rule-2 bg-surface px-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
           )}
         </div>
@@ -218,12 +218,12 @@ function AgentConfig({
     <>
       {/* Agent selector */}
       <div>
-        <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Base Agent</label>
+        <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Base Agent</label>
         <select
           title="Base agent"
           value={data.agentName || ""}
           onChange={(e) => handleAgentChange(e.target.value)}
-          className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
+          className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer bg-white"
         >
           <option value="">{hasInlineConfig ? "— Inline Agent (custom config below) —" : "Select agent..."}</option>
           {agents.map((a) => (
@@ -234,21 +234,21 @@ function AgentConfig({
           ))}
         </select>
         {selectedAgent && (
-          <p className="text-[9px] text-gray-400 mt-0.5">Override any setting below per-node</p>
+          <p className="text-[11px] text-mute mt-0.5">Override any setting below per-node</p>
         )}
         {!selectedAgent && hasInlineConfig && (
-          <p className="text-[9px] text-blue-500 mt-0.5">Using inline config from template. Select a base agent to inherit its defaults.</p>
+          <p className="text-[11px] text-ink-2 mt-0.5">Using inline config from template. Select a base agent to inherit its defaults.</p>
         )}
       </div>
 
       {/* Model */}
       {showConfig && (
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Model</label>
+          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Model</label>
           <select
             value={currentModel}
             onChange={(e) => onUpdate(nodeId, { agentModel: e.target.value })}
-            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
+            className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer bg-white"
           >
             <option value="">Select model...</option>
             {Object.entries(MODEL_GROUPS).map(([provider, models]) => (
@@ -267,7 +267,7 @@ function AgentConfig({
             value={currentModel}
             onChange={(e) => onUpdate(nodeId, { agentModel: e.target.value })}
             placeholder="Or type custom model ID..."
-            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 font-mono text-[12px] text-gray-500 outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 font-mono text-[12px] text-gray-500 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
         </div>
       )}
@@ -275,8 +275,8 @@ function AgentConfig({
       {/* Temperature */}
       {showConfig && (
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">
-            Temperature <span className="text-gray-400 normal-case font-normal">({currentTemp})</span>
+          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">
+            Temperature <span className="text-mute normal-case font-normal">({currentTemp})</span>
           </label>
           <input
             type="range"
@@ -286,9 +286,9 @@ function AgentConfig({
             step={0.1}
             value={currentTemp}
             onChange={(e) => onUpdate(nodeId, { agentTemperature: parseFloat(e.target.value) })}
-            className="mt-1 w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500"
+            className="mt-1 w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-ink"
           />
-          <div className="flex justify-between text-[9px] text-gray-400 mt-0.5">
+          <div className="flex justify-between text-[11px] text-mute mt-0.5">
             <span>Precise (0)</span>
             <span>Creative (2)</span>
           </div>
@@ -298,8 +298,8 @@ function AgentConfig({
       {/* System Prompt */}
       {showConfig && (
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">System Prompt</label>
-          <p className="text-[9px] text-gray-400 mt-0.5 mb-1">
+          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Instructions</label>
+          <p className="text-[11px] text-mute mt-0.5 mb-1">
             Drag tools from below into the prompt to insert <code className="bg-gray-100 px-0.5 rounded font-mono">{"{{tool:name}}"}</code> variables
           </p>
           <textarea
@@ -322,8 +322,8 @@ function AgentConfig({
               const updated = currentPrompt.slice(0, pos) + variable + currentPrompt.slice(pos);
               onUpdate(nodeId, { agentSystemPrompt: updated });
             }}
-            className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus:border-primary-500 resize-none leading-relaxed transition-colors ${
-              promptDragOver ? "border-purple-400 bg-purple-50/50 ring-1 ring-purple-300" : "border-gray-200"
+            className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink resize-none leading-relaxed transition-colors ${
+              promptDragOver ? "border-rule bg-sunken ring-1 ring-ink" : "border-gray-200"
             }`}
           />
         </div>
@@ -333,21 +333,21 @@ function AgentConfig({
       {showConfig && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Tools</label>
+            <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Tools</label>
             <button
               type="button"
               onClick={() => setShowToolPicker(!showToolPicker)}
-              className="flex items-center gap-0.5 text-[10px] font-medium text-primary-600 hover:text-primary-700"
+              className="flex items-center gap-0.5 text-[11px] font-medium text-primary-600 hover:text-primary-700"
             >
-              <Plus className="w-3 h-3" /> Add Tool
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Add tool
             </button>
           </div>
 
           {activeTools.length === 0 ? (
-            <div className="text-[10px] text-gray-400 italic py-1">No tools assigned</div>
+            <div className="text-[11px] text-mute italic py-1">No tools assigned</div>
           ) : (
             <div className="space-y-1">
-              <p className="text-[9px] text-gray-400">Drag a tool into the prompt to reference it</p>
+              <p className="text-[11px] text-mute">Drag a tool into the prompt to reference it</p>
               {activeTools.map((toolName) => {
                 const isDefault = agentDefaultTools.includes(toolName);
                 return (
@@ -358,14 +358,14 @@ function AgentConfig({
                       e.dataTransfer.setData("text/tool-name", toolName);
                       e.dataTransfer.effectAllowed = "copy";
                     }}
-                    className="flex items-center justify-between px-2 py-1 bg-gray-50 rounded border border-gray-200 cursor-grab active:cursor-grabbing hover:border-purple-300 hover:bg-purple-50/30 transition-colors"
+                    className="flex items-center justify-between px-2 py-1 bg-gray-50 rounded border border-gray-200 cursor-grab active:cursor-grabbing hover:border-rule-2 hover:bg-sunken transition-colors"
                   >
                     <div className="flex items-center gap-1.5">
                       <GripVertical className="w-3 h-3 text-gray-300" />
-                      <Wrench className="w-3 h-3 text-purple-400" />
+                      <Wrench className="w-3 h-3 text-ink-2" />
                       <span className="text-[11px] text-gray-700">{toolName}</span>
                       {isDefault && (
-                        <span className="text-[9px] px-1 py-0.5 bg-blue-100 text-blue-500 rounded font-medium">default</span>
+                        <span className="text-[11px] px-1 py-0.5 bg-sunken text-ink-2 rounded font-medium">default</span>
                       )}
                     </div>
                     {!isDefault && (
@@ -373,7 +373,7 @@ function AgentConfig({
                         type="button"
                         title="Remove tool"
                         onClick={() => removeTool(toolName)}
-                        className="p-0.5 text-gray-400 hover:text-red-500"
+                        className="p-0.5 text-mute hover:text-[var(--no-ink)]"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -386,9 +386,9 @@ function AgentConfig({
 
           {/* Tool picker dropdown */}
           {showToolPicker && (
-            <div className="mt-2 border border-gray-200 rounded-md bg-white shadow-sm overflow-hidden">
+            <div className="mt-2 border border-gray-200 rounded-md bg-white overflow-hidden">
               <div className="relative">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
+                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-mute" />
                 <input
                   type="text"
                   value={toolSearch}
@@ -400,19 +400,19 @@ function AgentConfig({
               </div>
               <div className="max-h-32 overflow-y-auto">
                 {availableTools.length === 0 ? (
-                  <div className="text-[10px] text-gray-400 p-2 text-center">No tools found</div>
+                  <div className="text-[11px] text-mute p-2 text-center">No tools found</div>
                 ) : (
                   availableTools.slice(0, 20).map((t) => (
                     <button
                       type="button"
                       key={t.name}
                       onClick={() => { addTool(t.name); setToolSearch(""); }}
-                      className="w-full flex items-center gap-1.5 px-2 py-1.5 text-left hover:bg-purple-50 transition-colors"
+                      className="w-full flex items-center gap-1.5 px-2 py-1.5 text-left hover:bg-sunken transition-colors"
                     >
-                      <Wrench className="w-3 h-3 text-purple-400 flex-shrink-0" />
+                      <Wrench className="w-3 h-3 text-ink-2 flex-shrink-0" />
                       <div>
                         <div className="text-[11px] text-gray-700">{t.name}</div>
-                        <div className="text-[9px] text-gray-400">{t.category}</div>
+                        <div className="text-[11px] text-mute">{t.category}</div>
                       </div>
                     </button>
                   ))
@@ -479,12 +479,12 @@ function ToolConfig({
     <>
       {/* Tool selector */}
       <div>
-        <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Tool</label>
+        <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Tool</label>
         <select
           title="Select tool"
           value={data.toolName || ""}
           onChange={(e) => handleToolChange(e.target.value)}
-          className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
+          className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer bg-white"
         >
           <option value="">Select tool...</option>
           {tools.map((t) => (
@@ -495,7 +495,7 @@ function ToolConfig({
 
       {/* Loading state */}
       {loading && (
-        <div className="flex items-center gap-1.5 text-[10px] text-gray-400 py-1">
+        <div className="flex items-center gap-1.5 text-[11px] text-mute py-1">
           <Loader2 className="w-3 h-3 animate-spin" /> Loading parameters...
         </div>
       )}
@@ -504,11 +504,11 @@ function ToolConfig({
       {data.toolName && !loading && paramNames.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Parameters</label>
+            <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Parameters</label>
             <button
               type="button"
               onClick={() => setShowRawJson(!showRawJson)}
-              className="text-[9px] text-gray-400 hover:text-gray-600 underline"
+              className="text-[11px] text-mute hover:text-gray-600 underline"
             >
               {showRawJson ? "Form view" : "JSON view"}
             </button>
@@ -516,18 +516,18 @@ function ToolConfig({
 
           {/* Required params warning */}
           {required.length > 0 && (
-            <div className="flex items-start gap-1.5 px-2 py-1.5 bg-amber-50 border border-amber-200 rounded-md">
-              <AlertCircle className="w-3 h-3 text-amber-500 flex-shrink-0 mt-0.5" />
-              <span className="text-[10px] text-amber-700">
+            <div className="flex items-start gap-1.5 px-2 py-1.5 bg-sunken border border-rule-2 rounded-md">
+              <AlertCircle className="w-3 h-3 text-ink-2 flex-shrink-0 mt-0.5" />
+              <span className="text-[11px] text-ink-2">
                 Required: {required.join(", ")}
               </span>
             </div>
           )}
 
           {/* Placeholder hint */}
-          <div className="px-2 py-1.5 bg-blue-50 border border-blue-200 rounded-md">
-            <p className="text-[9px] text-blue-600 leading-relaxed">
-              Use <code className="bg-blue-100 px-0.5 rounded font-mono">{"{{output}}"}</code> to reference the previous node&apos;s output, or <code className="bg-blue-100 px-0.5 rounded font-mono">{"{{input}}"}</code> for workflow input. Leave empty to auto-pass previous output.
+          <div className="px-2 py-1.5 bg-sunken border border-rule rounded-md">
+            <p className="text-[11px] text-ink-2 leading-relaxed">
+              Use <code className="bg-sunken px-0.5 rounded font-mono">{"{{output}}"}</code> to reference the previous node&apos;s output, or <code className="bg-sunken px-0.5 rounded font-mono">{"{{input}}"}</code> for workflow input. Leave empty to auto-pass previous output.
             </p>
           </div>
 
@@ -540,7 +540,7 @@ function ToolConfig({
               onChange={(e) => {
                 try { onUpdate(nodeId, { toolArgs: JSON.parse(e.target.value) }); } catch { /* ignore */ }
               }}
-              className="h-28 w-full resize-none font-mono rounded-lg border border-gray-200 p-3 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+              className="h-28 w-full resize-none font-mono rounded-lg border border-rule-2 bg-surface p-3 text-[12px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
           ) : (
             /* Smart form inputs */
@@ -553,10 +553,10 @@ function ToolConfig({
 
                 return (
                   <div key={pName}>
-                    <label className="flex items-center gap-1 text-[10px] font-medium text-gray-600">
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-gray-600">
                       {pName}
-                      {isRequired && <span className="text-red-500">*</span>}
-                      <span className="text-gray-400 font-normal">({pSchema.type})</span>
+                      {isRequired && <span className="text-[var(--no-ink)]">*</span>}
+                      <span className="text-mute font-normal">({pSchema.type})</span>
                     </label>
 
                     {pSchema.type === "boolean" ? (
@@ -579,8 +579,8 @@ function ToolConfig({
                           updateArg(pName, v === "" ? undefined : pSchema.type === "integer" ? parseInt(v) : parseFloat(v));
                         }}
                         placeholder={isRequired ? `${pName} (required)` : pName}
-                        className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus:border-primary-500 ${
-                          isRequired && isEmpty ? "border-red-300 bg-red-50/50" : "border-gray-200"
+                        className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                          isRequired && isEmpty ? "border-[rgba(194,70,61,0.3)] bg-[var(--no-bg)]" : "border-gray-200"
                         }`}
                       />
                     ) : (
@@ -590,8 +590,8 @@ function ToolConfig({
                         value={currentVal != null ? String(currentVal) : ""}
                         onChange={(e) => updateArg(pName, e.target.value || undefined)}
                         placeholder={isRequired ? `${pName} (required)` : pName}
-                        className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus:border-primary-500 ${
-                          isRequired && isEmpty ? "border-red-300 bg-red-50/50" : "border-gray-200"
+                        className={`mt-1 w-full px-2.5 py-1.5 text-xs border rounded-md focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                          isRequired && isEmpty ? "border-[rgba(194,70,61,0.3)] bg-[var(--no-bg)]" : "border-gray-200"
                         }`}
                       />
                     )}
@@ -605,13 +605,13 @@ function ToolConfig({
 
       {/* No params detected */}
       {data.toolName && !loading && paramNames.length === 0 && schema && (
-        <div className="text-[10px] text-gray-400 italic py-1">No parameters required.</div>
+        <div className="text-[11px] text-mute italic py-1">No parameters required.</div>
       )}
 
       {/* Fallback if schema failed to load */}
       {data.toolName && !loading && !schema && (
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Tool Args (JSON)</label>
+          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Tool Args (JSON)</label>
           <textarea
             title="Tool arguments"
             placeholder="{}"
@@ -619,7 +619,7 @@ function ToolConfig({
             onChange={(e) => {
               try { onUpdate(nodeId, { toolArgs: JSON.parse(e.target.value) }); } catch { /* ignore */ }
             }}
-            className="mt-1.5 h-20 w-full resize-none font-mono rounded-lg border border-gray-200 p-3 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+            className="mt-1.5 h-20 w-full resize-none font-mono rounded-lg border border-rule-2 bg-surface p-3 text-[12px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
         </div>
       )}
@@ -644,22 +644,24 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
   // Start node — configurable input fields
   if (nodeType === "start") {
     return (
-      <div className="flex h-full w-[496px] flex-shrink-0 flex-col border-l border-[#EEF2F6] bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.06)]">
-        <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-gray-200 px-5">
-          <div className="flex items-center gap-2">
-            <Play className="w-4 h-4 text-emerald-500" />
-            <span className="text-[16px] font-semibold text-gray-900">Start Config</span>
+      <div className="flex h-full w-[min(420px,100%)] flex-shrink-0 flex-col border-l border-rule bg-surface max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:shadow-elevated">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-rule px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--step-start)] text-ink-2" aria-hidden="true">
+              <Play className="h-4 w-4" strokeWidth={1.5} />
+            </span>
+            <h2 className="text-[15px] font-medium text-ink">Start settings</h2>
           </div>
-          <button type="button" title="Close panel" onClick={onClose} className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900">
-            <X className="w-4 h-4" />
+          <button type="button" title="Close panel" aria-label="Close panel" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
-          <div className="bg-emerald-50 rounded-md p-2 border border-emerald-100">
-            <p className="text-[10px] text-emerald-700 leading-relaxed">
+        <div className="flex-1 space-y-5 overflow-y-auto p-4">
+          <div className="bg-[var(--ok-bg)] rounded-md p-2 border border-[rgba(31,138,91,0.3)]">
+            <p className="text-[11px] text-[var(--ok-ink)] leading-relaxed">
               Add fields that appear when someone runs this workflow.
             </p>
-            <p className="text-[9px] text-emerald-600 mt-1 leading-relaxed">
+            <p className="text-[11px] text-[var(--ok)] mt-1 leading-relaxed">
               Examples: a <strong>File Upload</strong> to pick a file, a <strong>Dropdown</strong> to choose output format (txt, json, csv), or <strong>Text</strong> for a name.
             </p>
           </div>
@@ -675,54 +677,62 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
   // End node — no config
   if (nodeType === "end") {
     return (
-      <div className="flex h-full w-[496px] flex-shrink-0 flex-col border-l border-[#EEF2F6] bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.06)]">
-        <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-gray-200 px-5">
-          <span className="text-[16px] font-semibold capitalize text-gray-900">End Node</span>
-          <button type="button" title="Close panel" onClick={onClose} className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900">
-            <X className="w-4 h-4" />
+      <div className="flex h-full w-[min(420px,100%)] flex-shrink-0 flex-col border-l border-rule bg-surface max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:shadow-elevated">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-rule px-4">
+          <h2 className="text-[15px] font-medium text-ink">End</h2>
+          <button type="button" title="Close panel" aria-label="Close panel" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
-        <div className="p-5 text-[13px] text-gray-500">No configuration needed.</div>
+        <div className="p-4 text-[14px] text-ink-2">The run finishes here. There is nothing to set.</div>
       </div>
     );
   }
 
+  const TILE: Record<string, string> = {
+    agent: "bg-[var(--step-agent)]",
+    tool: "bg-[var(--step-tool)]",
+    condition: "bg-[var(--step-condition)]",
+    approval: "bg-[var(--step-approval)]",
+  };
   const icons: Record<string, typeof Bot> = {
     agent: Bot, tool: Wrench, condition: GitBranch, approval: ShieldCheck,
   };
   const Icon = icons[nodeType || ""] || Bot;
 
   return (
-    <div className="flex h-full w-[496px] flex-shrink-0 flex-col border-l border-[#EEF2F6] bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.06)]">
-      <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-gray-200 px-5">
+    <div className="flex h-full w-[min(420px,100%)] flex-shrink-0 flex-col border-l border-rule bg-surface max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:shadow-elevated">
+      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-rule px-4">
         <div className="flex items-center gap-2.5">
-          <Icon className="h-5 w-5 text-gray-700" strokeWidth={1.8} />
-          <span className="text-[16px] font-semibold capitalize text-gray-900">
-            {nodeType} Config
+          <span className={`flex h-7 w-7 items-center justify-center rounded-md text-ink-2 ${TILE[nodeType || ""] || "bg-sunken"}`} aria-hidden="true">
+            <Icon className="h-4 w-4" strokeWidth={1.5} />
           </span>
+          <h2 className="text-[15px] font-medium text-ink">
+            {(nodeType || "step").charAt(0).toUpperCase() + (nodeType || "step").slice(1)} settings
+          </h2>
         </div>
         <button
           type="button"
           title="Close panel"
           aria-label="Close panel"
           onClick={onClose}
-          className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
 
-      <div className="flex-1 space-y-5 overflow-y-auto p-5">
+      <div className="flex-1 space-y-5 overflow-y-auto p-4">
         {/* Label */}
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Label</label>
+          <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Label</label>
           <input
             type="text"
             title="Node label"
             placeholder="Node label"
             value={data.label || ""}
             onChange={(e) => onUpdate(node.id, { label: e.target.value })}
-            className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+            className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
         </div>
 
@@ -745,12 +755,12 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
         {/* Condition-specific */}
         {nodeType === "condition" && (
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Expression</label>
+            <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Expression</label>
             <select
               title="Condition expression"
               value={data.expression || "has_error"}
               onChange={(e) => onUpdate(node.id, { expression: e.target.value })}
-              className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10 cursor-pointer bg-white"
+              className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer bg-white"
             >
               <option value="has_error">has_error</option>
               <option value="output_contains:">output_contains:</option>
@@ -762,7 +772,7 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
                 placeholder="keyword..."
                 value={data.expression?.replace("output_contains:", "") || ""}
                 onChange={(e) => onUpdate(node.id, { expression: `output_contains:${e.target.value}` })}
-                className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+                className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               />
             )}
           </div>
@@ -772,10 +782,10 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
         {nodeType === "approval" && (
           <>
             {/* Auto-approve toggle */}
-            <div className="flex items-center justify-between px-3 py-2.5 bg-teal-50 border border-teal-200 rounded-lg">
+            <div className="flex items-center justify-between px-3 py-2.5 bg-sunken border border-rule rounded-lg">
               <div>
-                <div className="text-[11px] font-semibold text-teal-700">Auto-Approve</div>
-                <div className="text-[9px] text-teal-600 mt-0.5">
+                <div className="text-[11px] font-medium text-ink-2">Auto-Approve</div>
+                <div className="text-[11px] text-ink-2 mt-0.5">
                   {data.autoApprove ? "Skips popup — auto-approved" : "Shows popup for manual approval"}
                 </div>
               </div>
@@ -784,7 +794,7 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
                 title="Toggle auto-approve"
                 onClick={() => onUpdate(node.id, { autoApprove: !data.autoApprove })}
                 className={`relative w-10 h-5 rounded-full transition-colors ${
-                  data.autoApprove ? "bg-teal-500" : "bg-gray-300"
+                  data.autoApprove ? "bg-[var(--ok)]" : "bg-gray-300"
                 }`}
               >
                 <span
@@ -796,11 +806,11 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Prompt</label>
+              <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Prompt</label>
               <textarea
                 value={data.approvalPrompt || ""}
                 onChange={(e) => onUpdate(node.id, { approvalPrompt: e.target.value })}
-                className="mt-1.5 h-20 w-full resize-none rounded-lg border border-gray-200 p-3 text-[12px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+                className="mt-1.5 h-20 w-full resize-none rounded-lg border border-rule-2 bg-surface p-3 text-[12px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 placeholder="What should the human review?"
               />
             </div>
@@ -808,14 +818,14 @@ export default function NodeConfigPanel({ node, onUpdate, onClose }: NodeConfigP
             {/* Only show timeout when manual approval is needed */}
             {!data.autoApprove && (
               <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-700">Timeout (seconds)</label>
+                <label className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Timeout (seconds)</label>
                 <input
                   type="number"
                   title="Timeout in seconds"
                   placeholder="300"
                   value={data.approvalTimeout || 300}
                   onChange={(e) => onUpdate(node.id, { approvalTimeout: parseInt(e.target.value) || 300 })}
-                  className="mt-1.5 h-9 w-full rounded-lg border border-gray-200 px-3 text-[13px] text-gray-900 outline-none transition-colors placeholder:text-[#A5A6B5] focus:border-primary-600 focus:ring-4 focus:ring-primary-600/10"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-rule-2 bg-surface px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 />
               </div>
             )}

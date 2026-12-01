@@ -1,12 +1,9 @@
 "use client";
 
 /**
- * Seven-day workflow-run chart, traced from the Figma export.
- *
- * Geometry is the design's: a 932x260 frame, plot area x 88..856 (7 points,
- * 128px apart), gridlines at y 28/84/140/196, 3px indigo line over a 135deg
- * gradient fill, 6px dots with a 2px white ring. The SVG keeps that viewBox and
- * scales proportionally, so it stays true at any card width.
+ * Seven-day workflow-run chart: a 932x260 frame that scales to the card,
+ * plot area x 88..856 (7 points, 128px apart), hairline gridlines, and the
+ * first chart colour (ink) for the line, its soft fill and the dots.
  */
 
 const FRAME_W = 932;
@@ -55,7 +52,7 @@ export default function WorkflowActivityChart({
   loading?: boolean;
 }) {
   if (loading) {
-    return <div className="h-[260px] w-full animate-pulse rounded-lg bg-gray-100" />;
+    return <div className="aspect-[932/260] w-full animate-pulse rounded-lg bg-sunken motion-reduce:animate-none" />;
   }
 
   const isEmpty = data.length > 0 && data.every((d) => d.value === 0);
@@ -87,21 +84,21 @@ export default function WorkflowActivityChart({
       aria-label="Workflow runs across the last seven days"
     >
       <defs>
-        <linearGradient id="workflow-area" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="25%" stopColor="#1C2FBA" stopOpacity="0.149" />
-          <stop offset="75%" stopColor="#1C2FBA" stopOpacity="0.0196" />
+        <linearGradient id="workflow-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--chart-1)" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="var(--chart-1)" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {/* Gridlines + y-axis labels */}
       {ticks.map((t) => (
         <g key={t.value}>
-          <rect x={PLOT_LEFT - 36} y={t.y} width={852} height={1} fill="#EEF2F6" />
+          <rect x={PLOT_LEFT - 36} y={t.y} width={852} height={1} fill="var(--rule)" />
           <text
             x={32}
             y={t.y + 4}
             textAnchor="end"
-            className="fill-gray-500 text-[12px]"
+            className="fill-mute font-mono text-[12px]"
           >
             {Math.round(t.value)}
           </text>
@@ -114,8 +111,8 @@ export default function WorkflowActivityChart({
           <path
             d={line}
             fill="none"
-            stroke="#1C2FBA"
-            strokeWidth={3}
+            stroke="var(--chart-1)"
+            strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -127,9 +124,9 @@ export default function WorkflowActivityChart({
           key={data[i].label}
           cx={p.x}
           cy={p.y}
-          r={6}
-          fill="#1C2FBA"
-          stroke="white"
+          r={4.5}
+          fill="var(--chart-1)"
+          stroke="var(--surface)"
           strokeWidth={2}
         />
       ))}
@@ -141,7 +138,7 @@ export default function WorkflowActivityChart({
           x={PLOT_LEFT + i * STEP}
           y={245}
           textAnchor="middle"
-          className="fill-gray-500 text-[12px]"
+          className="fill-mute font-mono text-[12px] uppercase"
         >
           {d.label}
         </text>
@@ -152,7 +149,7 @@ export default function WorkflowActivityChart({
           x={(PLOT_LEFT + (FRAME_W - 76)) / 2}
           y={112}
           textAnchor="middle"
-          className="fill-gray-500 text-[14px]"
+          className="fill-ink-2 text-[15px]"
         >
           No workflow runs in the last seven days.
         </text>

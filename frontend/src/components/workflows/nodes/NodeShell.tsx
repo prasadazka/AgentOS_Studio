@@ -1,93 +1,69 @@
 "use client";
 
+import WorkflowNode, { type StepState, type StepType } from "@/components/run/WorkflowNode";
 import NodeDeleteButton from "./NodeDeleteButton";
-import NodeStatusIndicator from "./NodeStatusIndicator";
 
-/**
- * Shared node frame, traced from the Figma export: a solid coloured header
- * carrying the icon and type name in white, over a white body.
- */
-
-export type NodeTone = "start" | "agent" | "tool" | "condition" | "approval";
-
-const TONE: Record<NodeTone, { header: string; ring: string; handle: string }> =
-  {
-    start: {
-      header: "bg-[#8CDB99]",
-      ring: "ring-[#8CDB99]",
-      handle: "!bg-[#4BA85C]",
-    },
-    agent: {
-      header: "bg-[#8089E8]",
-      ring: "ring-[#8089E8]",
-      handle: "!bg-[#5166ED]",
-    },
-    tool: {
-      header: "bg-[#7FC9C1]",
-      ring: "ring-[#7FC9C1]",
-      handle: "!bg-[#3E9A90]",
-    },
-    condition: {
-      header: "bg-[#F2CE6B]",
-      ring: "ring-[#F2CE6B]",
-      handle: "!bg-[#C79A1E]",
-    },
-    approval: {
-      header: "bg-[#F5B265]",
-      ring: "ring-[#F5B265]",
-      handle: "!bg-[#D98A24]",
-    },
-  };
-
-export function handleClass(tone: NodeTone): string {
-  return `!h-3 !w-3 !border-2 !border-white ${TONE[tone].handle}`;
+/** The run state the canvas passes in (data._runStatus), as a step state. */
+function stepState(status?: string): StepState {
+  switch (status) {
+    case "running":
+      return "running";
+    case "completed":
+      return "done";
+    case "error":
+      return "rejected";
+    case "pending":
+      return "todo";
+    case "paused":
+      return "waiting";
+    default:
+      return "idle";
+  }
 }
 
+/** Connection handles: small ink dots with a white ring. */
+export function handleClass(): string {
+  return "!h-2.5 !w-2.5 !border-2 !border-[var(--surface)] !bg-[var(--ink-2)]";
+}
+
+/**
+ * A node on the builder canvas: the shared Sydiqa workflow node, plus its
+ * connection handles and a delete control that shows on hover, on keyboard
+ * focus and when the node is selected.
+ */
 export default function NodeShell({
-  tone,
-  icon,
-  title,
+  type,
+  name,
+  detail,
+  typeLabel,
   nodeId,
   deleteLabel,
   status,
   selected,
-  children,
   handles,
 }: {
-  tone: NodeTone;
-  icon: React.ReactNode;
-  title: string;
+  type: StepType;
+  name: string;
+  detail?: string;
+  typeLabel?: string;
   nodeId: string;
   deleteLabel: string;
   status?: string;
   selected?: boolean;
-  children?: React.ReactNode;
   handles?: React.ReactNode;
 }) {
-  const t = TONE[tone];
-
   return (
-    <div
-      className={`group relative min-w-[165px] overflow-visible rounded-xl bg-white shadow-card transition-shadow ${
-        selected ? `ring-2 ${t.ring} shadow-card-hover` : ""
-      }`}
-    >
-      <NodeStatusIndicator status={status} />
-      <NodeDeleteButton nodeId={nodeId} label={deleteLabel} />
+    <div className="group relative w-[232px]">
+      <WorkflowNode
+        type={type}
+        name={name}
+        detail={detail}
+        typeLabel={typeLabel}
+        state={stepState(status)}
+        selected={selected}
+      />
+      <NodeDeleteButton nodeId={nodeId} label={deleteLabel} visible={selected} />
       {handles}
-
-      <div
-        className={`flex items-center gap-2 rounded-t-xl px-3 py-2 ${t.header}`}
-      >
-        <span className="text-white">{icon}</span>
-        <span className="text-[14px] font-semibold text-white">{title}</span>
-      </div>
-
-      {children && (
-        <div className="rounded-b-xl border-x border-b border-gray-100 px-3 py-2">
-          {children}
-        </div>
-      )}
     </div>
   );
 }
