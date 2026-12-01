@@ -11,7 +11,6 @@ import {
   Plus,
   Search,
   Workflow,
-  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import Dialog from "@/components/ui/Dialog";
@@ -35,7 +34,6 @@ const PAGES: Item[] = [
   { id: "p-proj", group: "Go to", label: "Projects", href: "/projects", icon: FolderOpen },
   { id: "p-agents", group: "Go to", label: "Agents", href: "/agents", icon: Bot },
   { id: "p-wf", group: "Go to", label: "Workflows", href: "/workflows", icon: Workflow },
-  { id: "p-tools", group: "Go to", label: "Tools", href: "/tools", icon: Wrench },
   { id: "p-map", group: "Go to", label: "Map", href: "/map", icon: Compass },
   { id: "n-proj", group: "Go to", label: "New project", href: "/projects/new", icon: Plus },
   { id: "n-wf", group: "Go to", label: "New workflow", href: "/workflows/new", icon: Plus },

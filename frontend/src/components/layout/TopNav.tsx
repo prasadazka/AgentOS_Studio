@@ -13,7 +13,6 @@ import {
   Menu as MenuIcon,
   Search,
   Workflow,
-  Wrench,
 } from "lucide-react";
 import { SydiqaLogo } from "@/components/brand/SydiqaMark";
 import Menu from "@/components/ui/Menu";
@@ -27,7 +26,6 @@ const navItems = [
   { href: "/projects", label: "Projects", icon: FolderOpen },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: "/workflows", label: "Workflows", icon: Workflow },
-  { href: "/tools", label: "Tools", icon: Wrench },
   { href: "/map", label: "Map", icon: Compass },
 ];
 

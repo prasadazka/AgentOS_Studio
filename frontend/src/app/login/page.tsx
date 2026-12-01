@@ -83,9 +83,9 @@ export default function LoginPage() {
         <section className={s.pitch} aria-hidden="true">
           <Eyebrow>{BRAND.name}</Eyebrow>
           <p className={s.line}>
-            AI agents do the work.
+            AI Agents for Enterprise
             <br />
-            Your people sign off.
+            Business Acceleration
           </p>
         </section>
 
