@@ -137,7 +137,7 @@ export default function WorkflowsPage() {
             </Button>
           }
         >
-          Lay out the steps once, on a canvas. Agents do the work, and the run stops for a person at each approval step.
+          Lay out the steps once, on a canvas. Agents run them, and each approval step waits for a person to decide.
         </EmptyState>
       ) : (
         <Table label="Workflows" stack>
