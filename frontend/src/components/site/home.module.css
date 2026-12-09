@@ -1444,9 +1444,6 @@
     padding: 0 12px;
     font-size: 10.5px;
   }
-  .nav .btnDark {
-    display: none;
-  }
   .statement {
     font-size: clamp(27px, 8.1vw, 64px);
   }
