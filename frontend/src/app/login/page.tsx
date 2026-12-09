@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ChevronDown, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { SydiqaLogo } from "@/components/brand/SydiqaMark";
 import Button from "@/components/ui/Button";
 import { Checkbox, Field, Input } from "@/components/ui/Field";
 import { Eyebrow } from "@/components/ui/Display";
 import { BRAND } from "@/lib/brand";
-import { DEMO_ACCOUNT, isDemoAccount, setDemoSession } from "@/lib/demo-auth";
+import { isDemoAccount, setDemoSession } from "@/lib/demo-auth";
 import s from "./login.module.css";
 
 const COLS = [0.08, 0.5, 0.92];
@@ -22,8 +22,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // Credentials stay collapsed so they are not on show by default.
-  const [demoOpen, setDemoOpen] = useState(false);
 
   // Demo auth: validated against the single account in lib/demo-auth.
   // Replace with the real sign-in call once the auth endpoints land.
@@ -35,18 +33,9 @@ export default function LoginPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!isDemoAccount(email, password)) {
-      setError(
-        "That email and password don't match the demo account. Check them and try again, or use Demo login below."
-      );
+      setError("That email and password don't match. Check them and try again.");
       return;
     }
-    setError(null);
-    signIn();
-  }
-
-  function handleUseDemoAccount() {
-    setEmail(DEMO_ACCOUNT.email);
-    setPassword(DEMO_ACCOUNT.password);
     setError(null);
     signIn();
   }
@@ -83,9 +72,9 @@ export default function LoginPage() {
         <section className={s.pitch} aria-hidden="true">
           <Eyebrow>{BRAND.name}</Eyebrow>
           <p className={s.line}>
-            AI agents do the work.
+            AI Agents for Enterprise
             <br />
-            Your people sign off.
+            Business Acceleration
           </p>
         </section>
 
@@ -152,29 +141,6 @@ export default function LoginPage() {
               Sign in
             </Button>
           </form>
-
-          {/* Demo login: remove together with lib/demo-auth once real auth lands. */}
-          <div className={s.demo}>
-            <button
-              type="button"
-              className={s.demoToggle}
-              onClick={() => setDemoOpen((v) => !v)}
-              aria-expanded={demoOpen}
-              aria-controls="demo-login"
-            >
-              Demo login
-              <ChevronDown strokeWidth={1.5} aria-hidden="true" />
-            </button>
-            {demoOpen && (
-              <div id="demo-login" className={s.demoBody}>
-                <button type="button" className={s.demoFill} onClick={handleUseDemoAccount}>
-                  <span>{DEMO_ACCOUNT.email}</span>
-                  <code>{DEMO_ACCOUNT.password}</code>
-                </button>
-                <p className={s.demoNote}>Fills in the form and signs you in.</p>
-              </div>
-            )}
-          </div>
         </section>
       </main>
 

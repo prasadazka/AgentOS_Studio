@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import s from "./home.module.css";
+import { BRAND } from "@/lib/brand";
 import { BOOK_DEMO_HREF, SIGN_IN_HREF } from "./links";
 import { Rules, SydiqaMark, prefersReducedMotion } from "./parts";
 import WhatItIs from "./WhatItIs";
@@ -12,7 +13,8 @@ import RunDemo from "./RunDemo";
 import Inside from "./Inside";
 import UseCases from "./UseCases";
 
-const HERO_LINES = ["AI agents do the work.", "Your people sign off."];
+// The tagline (BRAND.tagline), set on two lines.
+const HERO_LINES = ["AI Agents for Enterprise", "Business Acceleration"];
 const HERO_WORD_COUNT = HERO_LINES.join(" ").split(/\s+/).length;
 
 const NAV_LINKS = [
@@ -339,7 +341,7 @@ export default function Home() {
                   <SydiqaMark />
                   Sydiqa
                 </div>
-                <p>AI agents do the work. Your people sign off.</p>
+                <p>{BRAND.tagline}</p>
               </div>
               <div>
                 <h4 className={s.mono}>Product</h4>

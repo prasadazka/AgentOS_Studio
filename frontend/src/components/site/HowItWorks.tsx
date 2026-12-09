@@ -84,7 +84,7 @@ const STEPS = [
   {
     key: "run",
     tag: "Run",
-    title: "Agents do the work",
+    title: "Let agents run it",
     body: "Each agent uses only the tools you allow: read files, query data, clean and reconcile records. Each step's status and output appear as the run goes.",
     spec: ["Your files", "Allowed tools only", "Step output"],
     media: <RunMedia />,
@@ -93,7 +93,7 @@ const STEPS = [
   {
     key: "decide",
     tag: "Decide",
-    title: "People sign off",
+    title: "Approve what matters",
     body: "The run stops at each approval step and waits for a person to approve or reject. The decision is saved with the run, with the time it was made.",
     spec: ["Approve", "Reject", "Saved with the run"],
     media: (

@@ -141,90 +141,6 @@
   margin-top: 1px;
 }
 
-/* demo login: collapsed so the credentials aren't on show */
-.demo {
-  margin-top: 20px;
-  border: 1px solid var(--rule);
-  border-radius: var(--r-md);
-  background: var(--paper-2);
-}
-.demoToggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: none;
-  font: 500 11px/16px var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  cursor: pointer;
-}
-.demoToggle:hover {
-  color: var(--ink);
-}
-.demoToggle:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.demoToggle svg {
-  width: 16px;
-  height: 16px;
-  transition: transform var(--t-menu) var(--ease);
-}
-.demoToggle[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-.demoBody {
-  padding: 4px 12px 12px;
-  border-top: 1px solid var(--rule);
-}
-.demoFill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 0 12px;
-  background: var(--surface);
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r-md);
-  font: 400 14px/20px var(--font-sans);
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--t-hover) var(--ease), background-color var(--t-hover) var(--ease);
-}
-.demoFill:hover {
-  border-color: rgba(14, 15, 18, 0.32);
-  background: var(--paper-2);
-}
-.demoFill:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.demoFill span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.demoFill code {
-  flex: none;
-  font: 400 13px/18px var(--font-mono);
-  color: var(--mute);
-}
-.demoNote {
-  margin-top: 8px;
-  font: 400 12px/16px var(--font-sans);
-  color: var(--mute);
-}
-
 @media (min-width: 640px) {
   .top,
   .foot {
@@ -258,11 +174,5 @@
     max-width: 38ch;
     font: 400 16px/24px var(--font-sans);
     color: var(--ink-2);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .demoToggle svg,
-  .demoFill {
-    transition: none;
   }
 }
