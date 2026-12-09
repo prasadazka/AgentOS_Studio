@@ -1,0 +1,88 @@
+name: Deploy Sydiqa (sydiqa.com)
+
+# The Sydiqa UI for sydiqa.com, deployed from main. It runs when a push to main
+# changes frontend/ (or this file), and deploys one Cloud Run service,
+# sydiqa-frontend, with its own image name. It uses the existing backend
+# (agentos-backend, deployed by deploy.yml), so the data is shared with the
+# existing app.
+#
+# This workflow is separate from deploy.yml on purpose: it changes nothing that
+# deploy.yml manages, and if it fails, the existing app's deploy is unaffected.
+#
+# For the sydiqa.com domain to call the backend, the backend's ALLOWED_ORIGINS
+# must include https://sydiqa.com and https://www.sydiqa.com (set in deploy.yml).
+# The service's own *.run.app address works without it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-sydiqa.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sydiqa
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: agentos-496704
+  REGION: us-central1
+  AR_REPO: agentos
+  BACKEND_SERVICE: agentos-backend
+  FRONTEND_SERVICE: sydiqa-frontend
+  FRONTEND_IMAGE: sydiqa-frontend
+
+jobs:
+  frontend:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - name: Find the existing backend
+        id: backend_url
+        run: |
+          URL=$(gcloud run services describe ${{ env.BACKEND_SERVICE }} --region=${{ env.REGION }} --format='value(status.url)')
+          if [ -z "$URL" ]; then
+            echo "::error::Could not read the URL of ${{ env.BACKEND_SERVICE }}"
+            exit 1
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Backend URL: $URL"
+
+      - name: Build & push frontend image
+        run: |
+          IMAGE="${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.FRONTEND_IMAGE }}"
+          docker build \
+            -f frontend/Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL="${{ steps.backend_url.outputs.url }}" \
+            -t "$IMAGE:${{ github.sha }}" \
+            -t "$IMAGE:latest" \
+            frontend
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+
+      - name: Deploy frontend to Cloud Run
+        run: |
+          gcloud run deploy ${{ env.FRONTEND_SERVICE }} \
+            --image=${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.FRONTEND_IMAGE }}:${{ github.sha }} \
+            --region=${{ env.REGION }} \
+            --platform=managed \
+            --allow-unauthenticated \
+            --port=8080 \
+            --cpu=1 \
+            --memory=512Mi \
+            --min-instances=0 \
+            --max-instances=5 \
+            --quiet
+          gcloud run services describe ${{ env.FRONTEND_SERVICE }} --region=${{ env.REGION }} --format='value(status.url)'
