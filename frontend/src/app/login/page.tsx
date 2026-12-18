@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import { Checkbox, Field, Input } from "@/components/ui/Field";
 import { Eyebrow } from "@/components/ui/Display";
 import { BRAND } from "@/lib/brand";
-import { isDemoAccount, setDemoSession } from "@/lib/demo-auth";
+import { findDemoAccount, setDemoSession } from "@/lib/demo-auth";
 import s from "./login.module.css";
 
 const COLS = [0.08, 0.5, 0.92];
@@ -23,21 +23,22 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Demo auth: validated against the single account in lib/demo-auth.
+  // Demo auth: validated against the accounts in lib/demo-auth.
   // Replace with the real sign-in call once the auth endpoints land.
-  function signIn() {
-    setDemoSession(remember);
+  function signIn(accountEmail: string) {
+    setDemoSession(accountEmail, remember);
     router.replace("/dashboard");
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!isDemoAccount(email, password)) {
+    const accountEmail = findDemoAccount(email, password);
+    if (!accountEmail) {
       setError("That email and password don't match. Check them and try again.");
       return;
     }
     setError(null);
-    signIn();
+    signIn(accountEmail);
   }
 
   return (

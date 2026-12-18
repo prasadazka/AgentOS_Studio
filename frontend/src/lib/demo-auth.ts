@@ -2,8 +2,8 @@
  * TEMPORARY demo auth.
  *
  * The backend has no auth and no concept of users or roles yet, so the login
- * screen validates against this single hardcoded account and keeps it in web
- * storage. When real sign-in lands, delete this file and its imports in
+ * screen validates against these hardcoded accounts and keeps the signed-in
+ * email in web storage. When real sign-in lands, delete this file and its imports in
  * `app/login/page.tsx`, `components/layout/AuthGate.tsx` and
  * `components/layout/TopNav.tsx`.
  */
@@ -13,18 +13,21 @@ export interface DemoAccount {
   password: string;
 }
 
-export const DEMO_ACCOUNT: DemoAccount = {
-  email: "admin@agentos.com",
-  password: "admin123",
-};
+export const DEMO_ACCOUNTS: DemoAccount[] = [
+  { email: "admin@agentos.com", password: "admin123" },
+  // Shared with outside testers.
+  { email: "demo@sydiqa.com", password: "SydiqaDemo2026" },
+];
 
 const SESSION_KEY = "agentos.demo-session";
 
-export function isDemoAccount(email: string, password: string): boolean {
-  return (
-    email.trim().toLowerCase() === DEMO_ACCOUNT.email &&
-    password === DEMO_ACCOUNT.password
+/** Returns the matching account's email, or null if none matches. */
+export function findDemoAccount(email: string, password: string): string | null {
+  const normalized = email.trim().toLowerCase();
+  const match = DEMO_ACCOUNTS.find(
+    (a) => a.email === normalized && a.password === password
   );
+  return match ? match.email : null;
 }
 
 /**
@@ -32,8 +35,8 @@ export function isDemoAccount(email: string, password: string): boolean {
  * sessionStorage lasts only for the tab. That is what the login screen's
  * "Remember me" checkbox controls.
  */
-export function setDemoSession(remember = false): void {
-  const payload = JSON.stringify({ email: DEMO_ACCOUNT.email });
+export function setDemoSession(email: string, remember = false): void {
+  const payload = JSON.stringify({ email });
   try {
     if (remember) {
       localStorage.setItem(SESSION_KEY, payload);
